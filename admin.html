@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="admin";window.GV_VER="67"</script>
+<script>window.GV_APP="admin";window.GV_VER="68"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete Admin</title>
@@ -229,7 +229,7 @@ body{zoom:var(--zoom,1)}
 .mcimg .pill{position:absolute;top:8px;right:6px;font-size:11px;padding:2px 8px;box-shadow:0 1px 4px #0003}
 .mc.aus .mcimg img,.mc.ueber .mcimg img{filter:saturate(.55) brightness(.92)}
 .mcb{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}.mcb b{font-size:14px;line-height:1.25}.mcb small{font-size:12.5px}
-.nextlist{display:grid;gap:8px}
+.nextlist{display:grid;gap:8px}.nextlist .fdh{margin:10px 0 0}.nx.kz{grid-template-columns:84px minmax(0,1fr) auto}.nx.kz.ueber{border-color:var(--mag)}.nx.kz .pill{align-self:start;font-size:12px}.kzp{font-weight:700}.chips.kzr{margin-bottom:8px}
 .nx{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
 .nxmap{display:grid;place-items:center;width:84px;height:63px;border-radius:9px;overflow:hidden;background:var(--sea);color:var(--seaink);font-size:24px;font-weight:800;text-decoration:none}.nxmap img{width:100%;height:100%;object-fit:cover}
 .nxb{display:flex;flex-direction:column;gap:2px}.nxb b{line-height:1.25;font-size:15px}.nxb small{font-size:13px}.nx button{min-height:42px;padding:0 12px}
@@ -1648,8 +1648,8 @@ function gebList(){let L=S.terrs.slice().sort(byNr);
  return fdGroup(L)||'<p class="muted empty">Keine Gebiete gefunden.</p>'}
 let gview='liste',gnext=false,gtile='kacheln',gonly=false;
 const rGebiete=()=>`<section class="pad"><div class="head"><h1>Gebiete</h1><span class="actions" style="margin:0;flex-wrap:nowrap"><button data-act="imp-open">Hochladen</button><button class="primary" data-act="new-terr">+ Gebiet</button></span></div>
-<div class="seg" role="tablist"><button role="tab" data-act="gview" data-k="liste" class="${gview==='liste'?'on':''}" aria-selected="${gview==='liste'}">Liste</button><button role="tab" data-act="gview" data-k="uebersicht" class="${gview==='uebersicht'?'on':''}" aria-selected="${gview==='uebersicht'}">Was ist frei?</button></div>
-${!S.folders.length&&!S.groups.length?`<div class="orgrow"><span class="muted small">Ordnen in</span><button data-act="fd-manage">+ Ordner</button><button data-act="gr-manage">+ Dienstgruppen</button></div>`:fdBar()+grBar()}${gview==='uebersicht'?ovHTML():`<input id="gq" type="search" placeholder="Suchen: Nummer, Name, Verkündiger" value="${esc(gq)}" aria-label="Gebiete suchen">
+<div class="seg" role="tablist"><button role="tab" data-act="gview" data-k="liste" class="${gview==='liste'?'on':''}" aria-selected="${gview==='liste'}">Liste</button><button role="tab" data-act="gview" data-k="uebersicht" class="${gview==='uebersicht'?'on':''}" aria-selected="${gview==='uebersicht'}">Was ist frei?</button><button role="tab" data-act="gview" data-k="kuerzlich" class="${gview==='kuerzlich'?'on':''}" aria-selected="${gview==='kuerzlich'}">Ausgaben</button></div>
+${!S.folders.length&&!S.groups.length?`<div class="orgrow"><span class="muted small">Ordnen in</span><button data-act="fd-manage">+ Ordner</button><button data-act="gr-manage">+ Dienstgruppen</button></div>`:fdBar()+grBar()}${gview==='uebersicht'?ovHTML():gview==='kuerzlich'?kzHTML():`<input id="gq" type="search" placeholder="Suchen: Nummer, Name, Verkündiger" value="${esc(gq)}" aria-label="Gebiete suchen">
 <div class="chips">${(n=>[['alle','Alle',S.terrs.length],['frei','Frei',n.frei],['aus','Ausgegeben',n.aus],['ueber','Überfällig',n.ueber]])(S.terrs.reduce((a,t)=>{const x=stat(t);a[x==='frei'?'frei':'aus']++;if(x==='ueber')a.ueber++;return a},{frei:0,aus:0,ueber:0})).map(([k,l,n])=>`<button data-act="gf" data-k="${k}" class="${gf===k?'on':''}">${l} <span>${n}</span></button>`).join('')}</div>
 <div id="list">${gebList()}</div>`}</section>`;
 
@@ -2647,6 +2647,32 @@ function ovHTML(){let L=S.terrs.slice().sort(byNr);if(gfd)L=L.filter(t=>gfd==='_
 ${tileGroups(L)}
 <h2>Als Nächstes ausgeben</h2><p class="muted small" style="margin-top:-6px">Freie Gebiete – am längsten nicht bearbeitet zuerst.</p>
 ${nx.length?`<div class="nextlist">${nx.slice(0,gnext?nx.length:5).map(t=>{const d=sinceFree(t);return `<div class="nx"><a href="#gebiet-${esc(t.id)}" class="nxmap" aria-label="Gebiet ${esc(t.nr)} öffnen">${t.img?`<img data-thumb="${esc(t.id)}" alt="">`:`<span>${esc(t.nr)}</span>`}</a><div class="nxb"><b>${esc(t.nr)} · ${esc(tname(t))}</b><small class="muted">${FD(t.fd)&&!gfd&&fdName(t.fd)!==t.name?esc(fdName(t.fd))+' · ':''}${d===Infinity?'noch nie bearbeitet':d===0?'heute zurückgekommen':`seit ${d} Tag${d===1?'':'en'} frei`}</small></div><button class="primary" data-act="vorgang" data-id="${esc(t.id)}">Ausgeben</button></div>`}).join('')}</div>${nx.length>5?`<button data-act="gnext" style="width:100%;margin-top:8px">${gnext?'Weniger anzeigen':`Alle ${nx.length} freien Gebiete anzeigen`}</button>`:''}`:'<p class="status">Gerade ist kein Gebiet frei.</p>'}`}
+/* ---------- Kürzlich ausgegeben ---------- */
+let kzr=30,kzf='alle',kzv='liste';
+const KZR=[[7,'7 Tage','7 Tagen'],[30,'30 Tage','30 Tagen'],[90,'3 Monate','3 Monaten'],[365,'12 Monate','12 Monaten'],[0,'Alle','']];
+const kzSt=(t,l)=>l.back?'zurueck':diff(l.out)>S.settings.days?'ueber':'aus';
+const KZL={aus:'Unterwegs',ueber:'Überfällig',zurueck:'Zurück'};
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function kzEvents(){let L=S.terrs.slice();if(gfd)L=L.filter(t=>gfd==='__none'?!FD(t.fd):t.fd===gfd);L=grFilter(L);
+ const from=kzr?new Date(Date.parse(today())-kzr*864e5).toISOString().slice(0,10):'';const E=[];
+ L.forEach(t=>t.log.forEach(l=>{if(l.out&&(!from||l.out>=from))E.push({t,l,st:kzSt(t,l)})}));
+ return E.sort((a,b)=>b.l.out.localeCompare(a.l.out)||byNr(a.t,b.t))}
+const kzD=d=>d.slice(0,4)===today().slice(0,4)?fmt(d).slice(0,6):fmt(d);
+const kzSub=e=>{const l=e.l,k=l.k&&l.k!=='Normal'?' · '+esc(l.k):'';return l.back?`zurück am ${kzD(l.back)} · ${Math.max(0,diff(l.out,l.back))} Tage gehabt${k}`:`seit ${diff(l.out)} Tag${diff(l.out)===1?'':'en'} unterwegs${k}`};
+const kzRow=e=>{const t=e.t;return `<div class="nx kz ${e.st}"><a href="#gebiet-${esc(t.id)}" class="nxmap" aria-label="Gebiet ${esc(t.nr)} öffnen">${t.img?`<img data-thumb="${esc(t.id)}" alt="">`:`<span>${esc(t.nr)}</span>`}</a><a class="nxb" href="#gebiet-${esc(t.id)}" style="text-decoration:none;color:inherit"><b>${esc(t.nr)} · ${esc(tname(t))}</b><small><b class="kzp">${esc(pname(e.l.pid))}</b> · ${esc(kzD(e.l.out))}</small><small class="muted">${kzSub(e)}</small></a><span class="pill ${e.st==='zurueck'?'frei':e.st}">${KZL[e.st]}</span></div>`};
+const kzCard=e=>{const t=e.t,c=e.st==='zurueck'?'frei':e.st;return `<a class="mc ${c}" href="#gebiet-${esc(t.id)}"><span class="mcimg">${t.img?`<img data-thumb="${esc(t.id)}" alt="Karte Gebiet ${esc(t.nr)}">`:`<i>${esc(t.nr)}</i>`}<b class="mcnr">${esc(t.nr)}</b><span class="pill ${c}">${KZL[e.st]}</span></span><span class="mcb"><b>${esc(pname(e.l.pid))}</b><small class="muted">${esc(fmt(e.l.out).slice(0,6))} · ${e.l.back?'zurück '+esc(fmt(e.l.back).slice(0,6)):diff(e.l.out)+' Tage'}</small></span></a>`};
+function kzHTML(){const A=kzEvents(),n=k=>A.filter(e=>e.st===k).length,unt=n('aus')+n('ueber'),zur=n('zurueck');
+ const E=A.filter(e=>kzf==='alle'||(kzf==='unterwegs'?e.st!=='zurueck':e.st==='zurueck')),per=new Set(A.map(e=>e.l.pid)).size;
+ const rl=KZR.find(r=>r[0]===kzr)[2];
+ let body='';
+ if(!E.length)body=`<p class="status">${A.length?'In dieser Auswahl gibt es nichts.':kzr?`In den letzten ${esc(rl)} wurde kein Gebiet ausgegeben.`:'Es wurde noch kein Gebiet ausgegeben.'}</p>`;
+ else if(kzv==='karten')body=`<div class="mapgrid">${E.map(kzCard).join('')}</div>`;
+ else{let m='';for(const e of E){const k=e.l.out.slice(0,7);if(k!==m){m=k;body+=`<h3 class="fdh">${MON[+k.slice(5,7)-1]} ${k.slice(0,4)} <span class="muted">${E.filter(x=>x.l.out.startsWith(k)).length}</span></h3>`}body+=kzRow(e)}body=`<div class="nextlist">${body}</div>`}
+ return `<div class="ovsum"><div><b>${A.length}</b> ${A.length===1?'Ausgabe':'Ausgaben'} ${kzr?'in den letzten '+esc(rl):'insgesamt'}</div>${A.length?`<div class="ovbar" aria-hidden="true"><i class="a" style="width:${n('aus')/A.length*100}%"></i><i class="u" style="width:${n('ueber')/A.length*100}%"></i><i class="f" style="width:${zur/A.length*100}%"></i></div>`:''}<p class="muted small" style="margin:0">${unt} noch unterwegs${n('ueber')?` (${n('ueber')} überfällig)`:''} · ${zur} zurück · an ${per} Verkündiger</p></div>
+<h2>Zeitraum</h2><div class="chips kzr">${KZR.map(([d,l])=>`<button data-act="kzr" data-k="${d}" class="${kzr===d?'on':''}">${l}</button>`).join('')}</div>
+<div class="ovtools"><div class="seg sm"><button data-act="kzv" data-k="liste" class="${kzv==='liste'?'on':''}">Liste</button><button data-act="kzv" data-k="karten" class="${kzv==='karten'?'on':''}">Karten</button></div>${[['alle','Alle',A.length],['unterwegs','Noch unterwegs',unt],['zurueck','Zurück',zur]].map(([k,l,c])=>`<button data-act="kzf" data-k="${k}" class="chipb ${kzf===k?'on':''}" aria-pressed="${kzf===k}">${l} ${c}</button>`).join('')}</div>
+<p class="muted small legend"><span class="lg aus"></span>unterwegs <span class="lg ueber"></span>überfällig <span class="lg frei"></span>zurück · neueste zuerst</p>
+${body}`}
 function loadThumbs(){const ims=$$('img[data-thumb]');if(!ims.length)return;const go=im=>getThumb(im.dataset.thumb).then(u=>{if(u)im.src=u});
  if(!('IntersectionObserver' in window)){ims.forEach(go);return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);go(e.target)}}),{rootMargin:'300px'});ims.forEach(i=>io.observe(i))}
 
@@ -3023,7 +3049,7 @@ ${S.settings.gcid?`<button class="btn" data-act="gd-open" style="width:100%;marg
   'gr-all':()=>$$('[data-grt]').forEach(c=>c.checked=true),'gr-none':()=>$$('[data-grt]').forEach(c=>c.checked=false),
   'gr-assign-ok':()=>{$$('[data-grt]').forEach(c=>{const t=T(c.dataset.grt);if(!t)return;if(c.checked)t.gr=id;else if(t.gr===id)t.gr=''});save();closeSheet();toast('Gruppe gespeichert.');render()},
   'gr-del':()=>{const g=GR(id);ask(`„${g.name}“ löschen? Die Gebiete bleiben erhalten, sie sind dann nur keiner Gruppe mehr zugeordnet.`,'Löschen',()=>{S.groups=S.groups.filter(x=>x!==g);S.terrs.forEach(t=>{if(t.gr===g.id)t.gr=''});if(ggr===g.id)ggr='';save();render();grManage()})},
-  gview:()=>{gview=b.dataset.k;render()},'ov-cfg':ovSheet,'ov-reset':()=>{delete S.settings['ov'+b.dataset.k];save();render();ovSheet()},gnext:()=>{gnext=!gnext;render()},gtile:()=>{gtile=b.dataset.k;render()},gonly:()=>{gonly=!gonly;render()},
+  gview:()=>{gview=b.dataset.k;render()},kzr:()=>{kzr=+b.dataset.k;render()},kzf:()=>{kzf=b.dataset.k;render()},kzv:()=>{kzv=b.dataset.k;render()},'ov-cfg':ovSheet,'ov-reset':()=>{delete S.settings['ov'+b.dataset.k];save();render();ovSheet()},gnext:()=>{gnext=!gnext;render()},gtile:()=>{gtile=b.dataset.k;render()},gonly:()=>{gonly=!gonly;render()},
   gfd:()=>{gfd=b.dataset.k||'';render()},'fd-manage':fdManage,'fd-assign':()=>fdAssign(id),
   'fd-add':()=>{const n=$('#fdnewname').value.trim();if(!n){toast('Bitte einen Namen eingeben.');return}if(S.folders.some(f=>f.name.trim().toLowerCase()===n.toLowerCase())){toast('Diesen Ordner gibt es schon.');return}S.folders.push({id:uid(),name:n});save();fdManage();if(location.hash==='#gebiete')render()},
   'fd-assign-ok':()=>{$$('[data-fdt]').forEach(c=>{const t=T(c.dataset.fdt);if(!t)return;if(c.checked)t.fd=id;else if(t.fd===id)t.fd=''});save();closeSheet();toast('Ordner gespeichert.');render()},
