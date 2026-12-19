@@ -1,4 +1,4 @@
-const C='gebiete-v66';
+const C='gebiete-v67';
 const A=['./','index.html','admin.html','verkuendiger.html','manifest-admin.json','manifest-verk.json','icon-192.png','icon-512.png','icon-admin-192.png','icon-admin-512.png',
 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
