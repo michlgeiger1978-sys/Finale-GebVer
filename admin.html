@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="admin";window.GV_VER="63"</script>
+<script>window.GV_APP="admin";window.GV_VER="64"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete Admin</title>
@@ -182,6 +182,7 @@ body{zoom:var(--zoom,1)}
 .heropic .hero{background-image:linear-gradient(180deg,color-mix(in srgb,var(--deep) 40%,transparent),color-mix(in srgb,var(--deep) 88%,transparent) 70%),var(--heroimg);background-size:cover;background-position:center}.heropic .topo{display:none}
 .implist{display:grid;gap:8px;margin:10px 0}.improw{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:6px;align-items:center;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}.improw small{grid-column:1/-1;font-size:13px;overflow-wrap:anywhere}.improw .bad{color:var(--mag);font-weight:700}
 .head{flex-wrap:wrap}
+.pimrow:has(select+select){grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.pimrow:has(select+select)>div{grid-column:2/4}.pimrow:has(select+select)>select:first-of-type{grid-column:2}
 .pimrow{display:grid;grid-template-columns:28px minmax(0,1fr) 130px;gap:8px;align-items:center;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}.pimrow input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--mag)}.pimrow small{display:block;font-size:13px}.pimrow select{min-height:40px;padding:4px 6px;font-size:14px}.pimrow.off{opacity:.5}
 .fdbar{display:flex;gap:8px;overflow-x:auto;margin:12px 0 10px;padding-bottom:4px;scrollbar-width:thin}.fdbar button{flex:none;min-height:40px;border-radius:10px;font-size:14px;gap:4px}.fdbar button span{opacity:.7}.fdbar .on{background:var(--deep);color:#fff;border-color:var(--deep)}.fdbar svg,.fdh svg{width:17px;height:17px;flex:none}.fdadd{border-style:dashed!important}
 .vpcur{display:flex;gap:10px;align-items:center;margin-top:6px;padding:8px 10px;border-radius:12px;border:2px solid var(--seaink);background:var(--sea);color:var(--seaink);min-height:56px}.vpcur b{display:block;color:var(--ink)}.vpcur small{display:block;font-size:12px}
@@ -241,6 +242,7 @@ body{zoom:var(--zoom,1)}
 @media print{body{padding:0;background:#fff}body>*:not(#print){display:none!important}#print{display:block}#print .qrgrid{grid-template-columns:repeat(3,1fr)}}
 
 /* ---------- Profi-Feinschliff ---------- */
+input[type=checkbox],input[type=radio]{accent-color:var(--pri)!important}
 :root{--pri:var(--mag);--r:12px;--sh:0 1px 2px rgb(16 40 44/.06),0 1px 1px rgb(16 40 44/.04)}
 body{-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
 h1{letter-spacing:-.015em;font-weight:750}
@@ -2723,8 +2725,8 @@ function excelSheets(){const T0=S.terrs.slice().sort(byNr),num=v=>v===''||v==nul
   rows:T0.map(t=>{const c=cur(t),last=t.log.find(l=>l.back);return [num(t.nr),t.name,fdName(t.fd),grName(t.gr),t.size,num(t.homes),SL[stat(t)],c?pname(c.pid):'',c?xDate(c.out):'',c?diff(c.out):'',last?xDate(last.back):'',c&&c.k?c.k:'',t.note,t.img?'ja':'nein']})};
  const v={name:'Verlauf',w:[8,24,22,13,13,8,18],head:['Nr.','Gebiet','Verkündiger','Ausgegeben','Zurück','Tage','Bearbeitet als'],
   rows:T0.flatMap(t=>t.log.slice().reverse().map(l=>[num(t.nr),t.name,pname(l.pid),xDate(l.out),l.back?xDate(l.back):'läuft',diff(l.out,l.back||undefined),l.k||'Normal']))};
- const p={name:'Verkündiger',w:[24,14,18,16,12,30],head:['Name','Kategorie','Telefon','Hat Gebiet','Bearbeitet','Notiz'],
-  rows:S.pubs.slice().sort(byName).map(x=>[x.name,CAT[x.cat]||'Verkündiger',x.phone,holding(x.id).map(t=>t.nr).join(', '),S.terrs.reduce((n,t)=>n+t.log.filter(l=>l.pid===x.id&&l.back).length,0),x.note])};
+ const p={name:'Verkündiger',w:[24,14,18,16,16,12,30],head:['Name','Kategorie','Telefon','Dienstgruppe','Hat Gebiet','Bearbeitet','Notiz'],
+  rows:S.pubs.slice().sort(byName).map(x=>[x.name,CAT[x.cat]||'Verkündiger',x.phone,pGr(x)?grName(x.gr):'',holding(x.id).map(t=>t.nr).join(', '),S.terrs.reduce((n,t)=>n+t.log.filter(l=>l.pid===x.id&&l.back).length,0),x.note])};
  const pc=pers().cols.filter(c=>c.on),a={name:'Adressen',w:[8,24,16,...pc.map(c=>c.k==='n'?8:22)],head:['Nr.','Gebiet','Status',...pc.map(c=>c.l)],
   rows:T0.flatMap(t=>t.rows.map(r=>[num(t.nr),t.name,ST[r.st]||STL[r.st]||r.st,...pc.map(c=>r[c.k]||'')]))};
  return [g,v,p,a]}
@@ -2766,30 +2768,33 @@ const fixPhone=v=>{v=String(v||'').trim();if(/^\d+(\.\d+)?E\+\d+$/i.test(v))v=Nu
 const parseCat=v=>{v=String(v||'').trim();if(!v)return '';return /hilf|hipi|^hp$/i.test(v)?'h':/pionier|^ap$|^p$|allg|sonder/i.test(v)?'p':'v'};
 let pimp=[];
 function pimpRows(rows){rows=rows.filter(r=>r.some(c=>String(c).trim()));if(!rows.length)return [];
- const H={name:/^(name|verkündiger|verkuendiger|person|vollständiger name)/i,vor:/^vorname/i,nach:/^(nachname|familienname|zuname)/i,tel:/(telefon|^tel|handy|mobil|phone|rufnummer)/i,cat:/(kategorie|dienst|pionier|^art$|^typ|^status)/i,note:/(notiz|bemerkung|info|kommentar|hinweis)/i};
+ const H={name:/^(name|verkündiger|verkuendiger|person|vollständiger name)/i,vor:/^vorname/i,nach:/^(nachname|familienname|zuname)/i,gr:/^(dienst-?gruppe|predigtdienstgruppe|gruppe|gruppen|gruppenname|pdg)\b/i,tel:/(telefon|^tel|handy|mobil|phone|rufnummer)/i,cat:/(kategorie|dienst|pionier|^art$|^typ|^status)/i,note:/(notiz|bemerkung|info|kommentar|hinweis)/i};
  let hi=rows.slice(0,5).findIndex(r=>r.some(c=>H.name.test(String(c).trim())||H.vor.test(String(c).trim())||H.nach.test(String(c).trim())));
  const col={};let data;
  if(hi>=0){rows[hi].forEach((c,i)=>{c=String(c).trim();for(const k in H)if(col[k]===undefined&&H[k].test(c)){col[k]=i;break}});data=rows.slice(hi+1)}
  else{col.name=0;col.tel=1;col.cat=2;data=rows}
  return data.map(r=>{const g=k=>col[k]!==undefined?String(r[col[k]]??'').trim():'';
   const name=g('name')||[g('vor'),g('nach')].filter(Boolean).join(' ');
-  const nm=name.replace(/\s+/g,' ').replace(/^([^,]+),\s*(.+)$/,'$2 $1');return {on:true,name:nm,phone:fixPhone(g('tel')),cat:col.cat!==undefined?parseCat(g('cat')):'',note:g('note')}}).filter(x=>x.name)}
+  const nm=name.replace(/\s+/g,' ').replace(/^([^,]+),\s*(.+)$/,'$2 $1');return {on:true,name:nm,phone:fixPhone(g('tel')),cat:col.cat!==undefined?parseCat(g('cat')):'',note:g('note'),gr:g('gr').replace(/\s+/g,' ')}}).filter(x=>x.name)}
+const grByName=n=>S.groups.find(g=>g.name.trim().toLowerCase()===String(n).trim().toLowerCase());
 async function pimpPick(file){toast('Datei wird gelesen …');let rows;
  try{rows=await readTable(file)}catch(e){toast('Datei konnte nicht gelesen werden. Bitte .xlsx oder .csv nehmen.');return}
  pimp=pimpRows(rows);if(!pimp.length){toast('Keine Namen in der Datei gefunden.');return}
  const seen=new Set();pimp.forEach(r=>{const k=r.name.toLowerCase();if(seen.has(k))r.on=false;seen.add(k)});pimpSheet()}
 const findPub=n=>S.pubs.find(p=>p.name.trim().toLowerCase()===n.trim().toLowerCase());
-function pimpSheet(){const on=pimp.filter(r=>r.on),neu=on.filter(r=>!findPub(r.name)).length;
- sheet(`<h2>Verkündiger importieren</h2><p class="muted small">${pimp.length} Namen gefunden. Häkchen weg = wird nicht übernommen. Kategorie kannst du hier noch ändern.</p>
+function pimpSheet(){const on=pimp.filter(r=>r.on),neu=on.filter(r=>!findPub(r.name)).length,hasGr=pimp.some(r=>r.gr),newGr=[...new Set(on.filter(r=>r.gr&&!grByName(r.gr)).map(r=>r.gr.trim()))];
+ sheet(`<h2>Verkündiger importieren</h2><p class="muted small">${pimp.length} Namen gefunden. Häkchen weg = wird nicht übernommen. Gruppe und Kategorie kannst du hier noch ändern.</p>
 <div class="implist">${pimp.map((r,i)=>{const ex=findPub(r.name);return `<div class="pimrow ${r.on?'':'off'}"><input type="checkbox" data-pim="${i}:on" ${r.on?'checked':''} aria-label="${esc(r.name)} übernehmen"><div><b>${esc(r.name)}</b><small class="muted">${r.phone?esc(r.phone):'ohne Telefon'}${ex?' · vorhanden – wird ergänzt':' · neu'}</small></div>
+${hasGr||S.groups.length?`<select data-pim="${i}:gr" aria-label="Dienstgruppe"><option value="" ${!r.gr?'selected':''}>${ex?'Gruppe unverändert':'ohne Gruppe'}</option>${[...new Set([...S.groups.map(g=>g.name),...pimp.map(x=>x.gr).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'de')).map(n=>`<option value="${esc(n)}" ${lc(r.gr)===lc(n)?'selected':''}>${esc(n)}${grByName(n)?'':' (neu)'}</option>`).join('')}</select>`:''}
 <select data-pim="${i}:cat" aria-label="Kategorie"><option value="" ${r.cat===''?'selected':''}>${ex?'unverändert':'Verkündiger'}</option>${Object.entries(CAT).map(([k,l])=>`<option value="${k}" ${r.cat===k?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}</div>
-<div class="actions"><button class="primary" data-act="pimp-go">${on.length} übernehmen (${neu} neu)</button><button data-act="close">Abbrechen</button></div>
-<p class="muted small">Schon vorhandene Namen werden nicht doppelt angelegt – nur Telefon, Kategorie und Notiz werden ergänzt.</p>`)}
-function pimpGo(){let neu=0,upd=0;for(const r of pimp){if(!r.on)continue;const p=findPub(r.name);
-  if(p){if(r.phone)p.phone=r.phone;if(r.cat)p.cat=r.cat;if(r.note)p.note=r.note;upd++}
-  else{S.pubs.push({id:uid(),name:r.name,phone:r.phone,note:r.note,cat:r.cat||'v'});neu++}}
- pimp=[];save();closeSheet();toast(`${neu} Verkündiger neu angelegt${upd?`, ${upd} ergänzt`:''}.`);if(location.hash==='#verkuendiger')render();else location.hash='#verkuendiger'}
-async function pimpTemplate(){const blob=buildXlsx([{name:'Verkündiger',w:[26,18,16,30],head:['Name','Telefon','Kategorie','Notiz'],rows:[['Anna Beispiel','0151 1234567','Pionier',''],['Max Muster','0160 7654321','Hilfspionier',''],['Lena Probe','','Verkündiger','Beispielzeilen löschen']]}]),nm='Vorlage-Verkuendiger.xlsx',f=new File([blob],nm,{type:blob.type});
+${newGr.length?`<p class="small"><b>Neue Dienstgruppen</b> werden angelegt: ${newGr.map(esc).join(', ')}</p>`:''}<div class="actions"><button class="primary" data-act="pimp-go">${on.length} übernehmen (${neu} neu)</button><button data-act="close">Abbrechen</button></div>
+<p class="muted small">Schon vorhandene Namen werden nicht doppelt angelegt – nur Telefon, Kategorie, Gruppe und Notiz werden ergänzt.</p>`)}
+function pimpGo(){let neu=0,upd=0,ng=0;const gid=n=>{if(!n||!n.trim())return '';let g=grByName(n);if(!g){g={id:uid(),name:n.trim()};S.groups.push(g);ng++}return g.id};
+ for(const r of pimp){if(!r.on)continue;const p=findPub(r.name),g=gid(r.gr);
+  if(p){if(r.phone)p.phone=r.phone;if(r.cat)p.cat=r.cat;if(r.note)p.note=r.note;if(g)p.gr=g;upd++}
+  else{S.pubs.push({id:uid(),name:r.name,phone:r.phone,note:r.note,cat:r.cat||'v',gr:g});neu++}}
+ pimp=[];if(ng)pv='gruppen';save();closeSheet();toast(`${neu} Verkündiger neu angelegt${upd?`, ${upd} ergänzt`:''}${ng?`, ${ng} Dienstgruppe${ng===1?'':'n'} angelegt`:''}.`);if(location.hash==='#verkuendiger')render();else location.hash='#verkuendiger'}
+async function pimpTemplate(){const blob=buildXlsx([{name:'Verkündiger',w:[26,18,16,18,30],head:['Name','Telefon','Kategorie','Dienstgruppe','Notiz'],rows:[['Anna Beispiel','0151 1234567','Pionier','Gruppe Nord',''],['Max Muster','0160 7654321','Hilfspionier','Gruppe Süd',''],['Lena Probe','','Verkündiger','Gruppe Nord','Beispielzeilen löschen']]}]),nm='Vorlage-Verkuendiger.xlsx',f=new File([blob],nm,{type:blob.type});
  if(await cSave(f))return;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nm});return}catch(e){if(e.name==='AbortError')return}}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.append(a);a.click();a.remove()}catch(e){}
  toast(inFrame?'In der Claude-Vorschau sind Downloads gesperrt – in deiner App klappt es.':'Vorlage gespeichert (Downloads).')}
@@ -2956,7 +2961,7 @@ ${S.settings.gcid?`<button class="btn" data-act="gd-open" style="width:100%;marg
   'fd-add':()=>{const n=$('#fdnewname').value.trim();if(!n){toast('Bitte einen Namen eingeben.');return}if(S.folders.some(f=>f.name.trim().toLowerCase()===n.toLowerCase())){toast('Diesen Ordner gibt es schon.');return}S.folders.push({id:uid(),name:n});save();fdManage();if(location.hash==='#gebiete')render()},
   'fd-assign-ok':()=>{$$('[data-fdt]').forEach(c=>{const t=T(c.dataset.fdt);if(!t)return;if(c.checked)t.fd=id;else if(t.fd===id)t.fd=''});save();closeSheet();toast('Ordner gespeichert.');render()},
   'fd-del':()=>{const f=FD(id);ask(`Ordner „${f.name}“ löschen? Die Gebiete bleiben erhalten und landen in „Ohne Ordner“.`,'Löschen',()=>{S.folders=S.folders.filter(x=>x!==f);S.terrs.forEach(t=>{if(t.fd===f.id)t.fd=''});if(gfd===f.id)gfd='';save();render();fdManage()})},
-  'pimp-open':()=>sheet(`<h2>Verkündiger aus Excel importieren</h2><p>Wähle eine Excel-Datei (.xlsx) oder CSV-Datei mit deinen Verkündigern. Die App erkennt die Spalten <b>Name</b> (oder Vorname + Nachname), <b>Telefon</b>, <b>Kategorie</b> und <b>Notiz</b> von selbst.</p>
+  'pimp-open':()=>sheet(`<h2>Verkündiger aus Excel importieren</h2><p>Wähle eine Excel-Datei (.xlsx) oder CSV-Datei mit deinen Verkündigern. Die App erkennt die Spalten <b>Name</b> (oder Vorname + Nachname), <b>Telefon</b>, <b>Kategorie</b>, <b>Dienstgruppe</b> und <b>Notiz</b> von selbst. Fehlende Dienstgruppen werden automatisch angelegt.</p>
 <div class="actions" style="display:grid;grid-template-columns:1fr"><label class="btn primary" style="margin:0">Excel- oder CSV-Datei wählen<input type="file" id="pimpfile" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label><button data-act="pimp-tpl">Leere Vorlage herunterladen</button></div>
 <p class="muted small">Bei „Kategorie“ erkennt die App z. B. Pionier, allg. Pionier, Hilfspionier oder HP. Leer = Verkündiger. Alte .xls-Dateien bitte in Excel erst als .xlsx speichern.</p>`),
   'pimp-tpl':pimpTemplate,'pimp-go':pimpGo,
