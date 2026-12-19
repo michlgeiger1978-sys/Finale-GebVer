@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="admin";window.GV_VER="64"</script>
+<script>window.GV_APP="admin";window.GV_VER="66"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete Admin</title>
@@ -170,6 +170,8 @@ textarea#reptxt{width:100%;font:inherit;font-size:14px}
 .evx{min-height:36px;min-width:36px;width:36px;padding:0;border:0;background:transparent;color:var(--mut);font-size:20px;opacity:.7;flex:none}.evx:hover{opacity:1}
 .vcode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;margin:8px 0;border:1px dashed var(--seaink);border-radius:12px;background:var(--sea);color:var(--seaink);text-align:center}.vcode b{font-size:30px;letter-spacing:.12em;font-variant-numeric:tabular-nums}.vcode small{font-size:12px}
 #updban{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:8px;padding:10px 8px 10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgb(0 0 0/.18);max-width:560px;margin:0 auto}#updban small{display:block;color:var(--mut);font-size:13px}#updban .primary{min-height:40px;flex:none}
+.grphead{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid!important;grid-template-columns:18px 1fr;column-gap:6px}.grphead>*:not(.grchev){grid-column:2}.grchev{grid-row:1/4;font-size:22px;line-height:1;color:var(--mut);transform:rotate(90deg);transition:transform .15s;align-self:start;margin-top:2px}.grpbox.zu .grchev{transform:none}.grpbox.zu .grpbody{display:none}.grpbox.zu .grphead{border-bottom:0;margin-bottom:0}.grphead:focus-visible{outline:3px solid var(--pri);border-radius:8px}
+.grarea{font-size:13px;color:var(--seaink);font-weight:600}
 .edbig{text-decoration:none;align-items:center}a.edbig{padding:10px 14px;border-radius:14px;font-weight:600}
 .edbig{display:flex;width:100%;text-align:left;gap:12px;min-height:64px;margin:12px 0 4px;border:2px solid var(--seaink);background:var(--sea);color:var(--seaink);font-size:20px}
 .edbig b{display:block;color:var(--ink);font-size:16px}.edbig small{display:block;font-weight:500;font-size:13px;color:var(--seaink)}
@@ -1566,9 +1568,9 @@ const normalize=s=>{const b=blank();s=s&&typeof s==='object'?s:{};b.settings={..
  b.mine=(Array.isArray(s.mine)?s.mine:[]).map(m=>({id:String(m.id||uid()),nr:String(m.nr??''),name:String(m.name||''),size:String(m.size||''),homes:m.homes||'',note:String(m.note||''),img:!!m.img,out:String(m.out||''),back:String(m.back||''),from:String(m.from||''),cong:String(m.cong||''),k:String(m.k||''),days:+m.days||120,warn:Number.isFinite(+m.warn)&&m.warn!==''&&m.warn!=null?+m.warn:14,rows:normRows(m.rows),dr:normDr(m.dr),tc:m.tc&&typeof m.tc==='object'?m.tc:null,fh:String(m.fh||''),fdn:String(m.fdn||''),ih:String(m.ih||''),libk:m.libk?String(m.libk):undefined}));
  b.hiddenEv=(Array.isArray(s.hiddenEv)?s.hiddenEv:[]).map(String).slice(-2000);
  b.lib=(Array.isArray(s.lib)?s.lib:[]).filter(x=>x&&x.k).map(x=>({k:String(x.k),id:String(x.id||''),nr:String(x.nr||''),fd:String(x.fd||''),fh:String(x.fh||''),ih:String(x.ih||''),name:String(x.name||'')})).slice(0,5000);
- b.groups=(Array.isArray(s.groups)?s.groups:[]).map(g=>({id:String(g.id||uid()),name:String(g.name||'Gruppe')}));
+ b.groups=(Array.isArray(s.groups)?s.groups:[]).map(g=>({id:String(g.id||uid()),name:String(g.name||'Gruppe'),area:String(g.area||'')}));
  b.folders=(Array.isArray(s.folders)?s.folders:[]).map(f=>({id:String(f.id||uid()),name:String(f.name||'Ordner')}));
- b.pubs=(Array.isArray(s.pubs)?s.pubs:[]).map(p=>({id:String(p.id||uid()),name:String(p.name||''),phone:String(p.phone||''),note:String(p.note||''),cat:CAT[p.cat]?p.cat:'v',gr:String(p.gr||'')}));
+ b.pubs=(Array.isArray(s.pubs)?s.pubs:[]).map(p=>({id:String(p.id||uid()),name:String(p.name||''),phone:String(p.phone||''),note:String(p.note||''),cat:CAT[p.cat]?p.cat:'v',gr:String(p.gr||''),sn:String(p.sn||'')}));
  b.terrs=(Array.isArray(s.terrs)?s.terrs:[]).map(t=>({id:String(t.id||uid()),nr:String(t.nr??''),name:String(t.name||''),size:String(t.size||''),homes:t.homes||'',note:String(t.note||''),img:!!t.img,fh:String(t.fh||''),pg:+t.pg||0,fd:String(t.fd||''),gr:String(t.gr||''),
   rows:normRows(t.rows),dr:normDr(t.dr),
   log:(Array.isArray(t.log)?t.log:[]).map(l=>({pid:String(l.pid||''),out:String(l.out||''),back:String(l.back||''),k:String(l.k||'')}))}));return b};
@@ -1594,7 +1596,7 @@ const cur=t=>t.log.find(l=>!l.back);
 const stat=t=>{const c=cur(t);return !c?'frei':diff(c.out)>S.settings.days?'ueber':'aus'};
 const SL={frei:'Frei',aus:'Ausgegeben',ueber:'Überfällig'};
 const byNr=(a,b)=>a.nr.localeCompare(b.nr,'de',{numeric:true});
-const byName=(a,b)=>a.name.localeCompare(b.name,'de');
+const byName=(a,b)=>a.name.localeCompare(b.name,'de',{numeric:true});
 const holding=pid=>S.terrs.filter(t=>cur(t)?.pid===pid).sort(byNr);
 const pill=t=>{const s=stat(t);return `<span class="pill ${s}">${SL[s]}</span>`};
 const tname=t=>t.name||'Gebiet '+t.nr;
@@ -1670,25 +1672,27 @@ ${t.img?`<button class="edbig" data-act="ed-open" data-id="${esc(t.id)}"><svg vi
 ${tableHTML(t)}
 <h2>Verlauf <span class="muted small">(${t.log.length})</span></h2>${hist?`<div class="hlist">${hist}</div>`:'<p class="muted">Noch keine Ausgabe.</p>'}</section>`}
 
-let pq='',pf='alle',pg='alle',pv='liste',ps='name';
+let pq='',pf='alle',pg='alle',pv='liste',ps='nach';const grClosed=new Set();
 const catTag=p=>p.cat&&p.cat!=='v'?`<span class="cat ${p.cat}">${CAT[p.cat]}</span>`:'';
 const pGr=p=>S.groups.some(g=>g.id===p.gr)?p.gr:'';
 const pMax=p=>Math.max(-1,...holding(p.id).map(t=>diff(cur(t).out)));
-function pubSort(L){const by={name:byName,gebiete:(a,b)=>holding(b.id).length-holding(a.id).length||byName(a,b),dauer:(a,b)=>pMax(b)-pMax(a)||byName(a,b),ohne:(a,b)=>(holding(a.id).length?1:0)-(holding(b.id).length?1:0)||byName(a,b)}[ps]||byName;return L.sort(by)}
+const surn=p=>{const n=String(p.name||'').trim();return (p.sn&&n.toLowerCase().endsWith(p.sn.toLowerCase())?p.sn:n.split(' ').slice(-1)[0]||n)};
+const bySurname=(a,b)=>surn(a).localeCompare(surn(b),'de',{numeric:true,sensitivity:'base'})||byName(a,b);
+function pubSort(L){const by={nach:bySurname,name:byName,gebiete:(a,b)=>holding(b.id).length-holding(a.id).length||bySurname(a,b),dauer:(a,b)=>pMax(b)-pMax(a)||bySurname(a,b),ohne:(a,b)=>(holding(a.id).length?1:0)-(holding(b.id).length?1:0)||bySurname(a,b)}[ps]||bySurname;return L.sort(by)}
 const pubTags=p=>{const h=holding(p.id);return h.length?h.map(t=>{const d=diff(cur(t).out),o=d>(S.settings.days||120);return `<span class="tag ${o?'tover':''}" title="${d} Tage">${esc(t.nr)}${ps==='dauer'||o?` <small>${d} T.</small>`:''}</span>`}).join(''):'<span class="muted small">kein Gebiet</span>'};
 const pubItem=p=>`<button class="item" data-act="edit-pub" data-id="${esc(p.id)}"><span class="ava">${esc(initials(p.name))}</span><span class="grow"><b>${esc(p.name)} ${catTag(p)}</b><small>${p.phone?esc(p.phone):'Keine Telefonnummer'}${pv==='liste'&&pGr(p)?' · '+esc(grName(p.gr)):''}</small></span><span class="has">${pubTags(p)}</span></button>`;
-function pubFilter(){const q=pq.toLowerCase();return S.pubs.filter(p=>(pf==='alle'||p.cat===pf)&&(pg==='alle'||(pg==='none'?!pGr(p):pGr(p)===pg))&&(!q||`${p.name} ${p.phone} ${CAT[p.cat]} ${grName(p.gr)}`.toLowerCase().includes(q)))}
+function pubFilter(){const q=pq.toLowerCase();return S.pubs.filter(p=>(pf==='alle'||p.cat===pf)&&(pv==='gruppen'||pg==='alle'||(pg==='none'?!pGr(p):pGr(p)===pg))&&(!q||`${p.name} ${p.phone} ${CAT[p.cat]} ${grName(p.gr)}`.toLowerCase().includes(q)))}
 function pubList(){if(!S.pubs.length)return '<p class="muted empty">Noch keine Verkündiger. Tippe auf „+ Verkündiger“.</p>';
  const L=pubSort(pubFilter());if(!L.length)return '<p class="muted empty">Niemand gefunden.</p>';
  if(pv!=='gruppen')return L.map(pubItem).join('');
- const G=[...S.groups.slice().sort(byName).map(g=>({id:g.id,name:g.name})),{id:'',name:'Ohne Gruppe'}];
- return G.map(g=>{const ps_=L.filter(p=>pGr(p)===g.id),T=S.terrs.filter(t=>(t.gr||'')===g.id&&(g.id||ps_.length||true)),out=T.filter(t=>cur(t)),free=T.filter(t=>!cur(t)).sort(byNr);if(!ps_.length&&!g.id&&!free.length)return '';
-  return `<div class="grpbox"><div class="grphead"><b>${esc(g.name)}</b><small>${ps_.length} Verkündiger · ${ps_.reduce((n,p)=>n+holding(p.id).length,0)} Gebiete in Bearbeitung${g.id?` · ${free.length} frei`:''}</small></div>
+ const G=[...S.groups.slice().sort((a,b)=>a.name.localeCompare(b.name,'de',{numeric:true})).map(g=>({id:g.id,name:g.name,area:g.area})),{id:'',name:'Ohne Gruppe'}];
+ return G.map(g=>{const ps_=L.filter(p=>pGr(p)===g.id),T=S.terrs.filter(t=>(t.gr||'')===g.id&&(g.id||ps_.length||true)),out=T.filter(t=>cur(t)),free=T.filter(t=>!cur(t)).sort(byNr);if(!ps_.length&&(pq.trim()||pf!=='alle'||!g.id&&!free.length))return '';
+  const closed=grClosed.has(g.id||'_')&&!pq.trim();return `<div class="grpbox ${closed?'zu':''}"><button class="grphead" data-act="grp-tog" data-k="${esc(g.id||'_')}" aria-expanded="${!closed}"><span class="grchev" aria-hidden="true">›</span><b>${esc(g.name)}</b>${g.area?`<span class="grarea">${esc(g.area)}</span>`:''}<small>${ps_.length} Verkündiger · ${ps_.reduce((n,p)=>n+holding(p.id).length,0)} Gebiete in Bearbeitung${g.id?` · ${free.length} frei`:''}</small></button><div class="grpbody">
 ${ps_.length?ps_.map(pubItem).join(''):'<p class="muted small" style="margin:6px 2px">Noch keine Verkündiger in dieser Gruppe.</p>'}
-${g.id&&free.length?`<div class="grpfree"><span class="muted small">Freie Gebiete der Gruppe:</span> ${free.map(t=>`<a class="tag tfree" href="#gebiet-${esc(t.id)}">${esc(t.nr)}</a>`).join(' ')}</div>`:''}</div>`}).join('')||'<p class="muted empty">Niemand gefunden.</p>'}
+${g.id&&free.length?`<div class="grpfree"><span class="muted small">Freie Gebiete der Gruppe:</span> ${free.map(t=>`<a class="tag tfree" href="#gebiet-${esc(t.id)}">${esc(t.nr)}</a>`).join(' ')}</div>`:''}</div></div>`}).join('')||'<p class="muted empty">Niemand gefunden.</p>'}
 const rVerk=()=>`<section class="pad"><div class="head"><h1>Verkündiger</h1><span class="actions" style="margin:0;flex-wrap:nowrap"><button data-act="pimp-open">Import</button><button class="primary" data-act="new-pub">+ Verkündiger</button></span></div>
 <button class="edbig" data-act="app-qr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg><span class="grow"><b>App per QR-Code installieren</b><small>Verkündiger-App oder Admin-App – auswählen, scannen lassen, fertig</small></span>›</button>
-<input id="pq" type="search" placeholder="Suchen: Name oder Telefon" value="${esc(pq)}" aria-label="Verkündiger suchen"><div class="chips">${[['alle','Alle'],['v','Verkündiger'],['h','Hilfspioniere'],['p','Pioniere']].map(([k,l])=>`<button data-act="pf" data-k="${k}" class="${pf===k?'on':''}">${l} <span>${k==='alle'?S.pubs.length:S.pubs.filter(p=>p.cat===k).length}</span></button>`).join('')}</div>${S.groups.length?`<div class="segrow"><div class="seg" role="group" aria-label="Ansicht"><button class="${pv==='liste'?'on':''}" data-act="pv" data-k="liste">Liste</button><button class="${pv==='gruppen'?'on':''}" data-act="pv" data-k="gruppen">Gruppen</button></div>`:'<div class="segrow">'}<label class="sortl">Sortieren<select id="psort">${[['name','Name A–Z'],['gebiete','Meiste Gebiete'],['dauer','Längste Zeit'],['ohne','Ohne Gebiet zuerst']].map(([k,l])=>`<option value="${k}" ${ps===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+<input id="pq" type="search" placeholder="Suchen: Name oder Telefon" value="${esc(pq)}" aria-label="Verkündiger suchen"><div class="chips">${[['alle','Alle'],['v','Verkündiger'],['h','Hilfspioniere'],['p','Pioniere']].map(([k,l])=>`<button data-act="pf" data-k="${k}" class="${pf===k?'on':''}">${l} <span>${k==='alle'?S.pubs.length:S.pubs.filter(p=>p.cat===k).length}</span></button>`).join('')}</div>${S.groups.length?`<div class="segrow"><div class="seg" role="group" aria-label="Ansicht"><button class="${pv==='liste'?'on':''}" data-act="pv" data-k="liste">Liste</button><button class="${pv==='gruppen'?'on':''}" data-act="pv" data-k="gruppen">Gruppen</button></div>`:'<div class="segrow">'}<label class="sortl">Sortieren<select id="psort">${[['nach','Nachname A–Z'],['name','Vorname A–Z'],['gebiete','Meiste Gebiete'],['dauer','Längste Zeit'],['ohne','Ohne Gebiet zuerst']].map(([k,l])=>`<option value="${k}" ${ps===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
 ${S.groups.length&&pv==='liste'?`<div class="chips grpchips">${[['alle','Alle Gruppen'],...S.groups.slice().sort(byName).map(g=>[g.id,g.name]),['none','Ohne Gruppe']].map(([k,l])=>`<button data-act="pg" data-k="${esc(k)}" class="${pg===k?'on':''}">${esc(l)} <span>${k==='alle'?S.pubs.length:S.pubs.filter(p=>k==='none'?!pGr(p):pGr(p)===k).length}</span></button>`).join('')}</div>`:''}
 <div id="plist">${pubList()}</div></section>`;
 
@@ -2752,7 +2756,7 @@ function parseCSV(t,sep){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.l
  if(f||row.length){row.push(f);rows.push(row)}return rows}
 async function readTable(file){
  if(/\.(csv|txt)$/i.test(file.name)||/csv|text\/plain/.test(file.type)){let t=(await file.text()).replace(/^﻿/,'');const h=t.split(/\r?\n/)[0]||'';return parseCSV(t,(h.match(/;/g)||[]).length>=(h.match(/,/g)||[]).length?';':(h.includes('\t')?'\t':','))}
- const z=await unzipAll(file),get=n=>z.has(n)?td.decode(z.get(n)):'',X=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(d,t)=>[...d.getElementsByTagName(t)];
+ const z=await unzipAll(file),get=n=>z.has(n)?td.decode(z.get(n)):'',X=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(d,t)=>[...d.getElementsByTagNameNS('*',t)];
  const ss=tags(X(get('xl/sharedStrings.xml')||'<sst/>'),'si').map(si=>tags(si,'t').map(t=>t.textContent).join(''));
  const wb=X(get('xl/workbook.xml')),rels=X(get('xl/_rels/workbook.xml.rels')||'<r/>'),sheets=tags(wb,'sheet');if(!sheets.length)throw new Error('xlsx');
  const sh=sheets.find(s=>/verk/i.test(s.getAttribute('name')||''))||sheets[0];
@@ -2767,7 +2771,19 @@ async function readTable(file){
 const fixPhone=v=>{v=String(v||'').trim();if(/^\d+(\.\d+)?E\+\d+$/i.test(v))v=Number(v).toFixed(0);if(/^\d{9,12}$/.test(v)&&!/^(0|49|43|41)/.test(v))v='0'+v;return v};
 const parseCat=v=>{v=String(v||'').trim();if(!v)return '';return /hilf|hipi|^hp$/i.test(v)?'h':/pionier|^ap$|^p$|allg|sonder/i.test(v)?'p':'v'};
 let pimp=[];
+let pimpAreas={};
+const nmFix=n=>String(n||'').replace(/\s+/g,' ').trim().replace(/^([^,]+?)\s*,\s*(.+)$/,'$2 $1').trim();
+const snOf=n=>{const m=/^([^,]+?)\s*,/.exec(String(n||'').replace(/\s+/g,' ').trim());return m?m[1].trim():''};
+/* Spalten-Format: oben Gruppennamen, evtl. darunter Orte, dann Namen je Spalte */
+function pimpWide(rows){const h=(rows[0]||[]).map(c=>String(c??'').trim());const isG=c=>/^(dienst-?)?gruppe\b|^gr\.?\s*\d+$|^pdg\b/i.test(c);
+ if(h.filter(Boolean).length<1||h.filter(isG).length<Math.max(1,Math.ceil(h.filter(Boolean).length*.6)))return null;
+ pimpAreas={};const out=[];let start=1;const r1=(rows[1]||[]).map(c=>String(c??'').trim()).filter(Boolean);
+ if(r1.length&&r1.filter(c=>c.includes(',')&&!c.includes('\n')).length<r1.length/2)start=2;
+ h.forEach((g,ci)=>{if(!g)return;if(start===2){const a=String(rows[1][ci]??'').trim();if(a)pimpAreas[g]=a.split(/\s*\n\s*/).filter(Boolean).join(', ')}
+  for(let ri=start;ri<rows.length;ri++){const v=String(rows[ri][ci]??'').trim();if(v&&!/^(dienst-?)?gruppe\b/i.test(v))out.push({on:true,name:nmFix(v),sn:snOf(v),phone:'',cat:'',note:'',gr:g})}});
+ return out.length?out:null}
 function pimpRows(rows){rows=rows.filter(r=>r.some(c=>String(c).trim()));if(!rows.length)return [];
+ const wide=pimpWide(rows);if(wide)return wide;pimpAreas={};
  const H={name:/^(name|verkündiger|verkuendiger|person|vollständiger name)/i,vor:/^vorname/i,nach:/^(nachname|familienname|zuname)/i,gr:/^(dienst-?gruppe|predigtdienstgruppe|gruppe|gruppen|gruppenname|pdg)\b/i,tel:/(telefon|^tel|handy|mobil|phone|rufnummer)/i,cat:/(kategorie|dienst|pionier|^art$|^typ|^status)/i,note:/(notiz|bemerkung|info|kommentar|hinweis)/i};
  let hi=rows.slice(0,5).findIndex(r=>r.some(c=>H.name.test(String(c).trim())||H.vor.test(String(c).trim())||H.nach.test(String(c).trim())));
  const col={};let data;
@@ -2775,24 +2791,24 @@ function pimpRows(rows){rows=rows.filter(r=>r.some(c=>String(c).trim()));if(!row
  else{col.name=0;col.tel=1;col.cat=2;data=rows}
  return data.map(r=>{const g=k=>col[k]!==undefined?String(r[col[k]]??'').trim():'';
   const name=g('name')||[g('vor'),g('nach')].filter(Boolean).join(' ');
-  const nm=name.replace(/\s+/g,' ').replace(/^([^,]+),\s*(.+)$/,'$2 $1');return {on:true,name:nm,phone:fixPhone(g('tel')),cat:col.cat!==undefined?parseCat(g('cat')):'',note:g('note'),gr:g('gr').replace(/\s+/g,' ')}}).filter(x=>x.name)}
+  const nm=nmFix(name);return {on:true,name:nm,sn:snOf(name)||g('nach'),phone:fixPhone(g('tel')),cat:col.cat!==undefined?parseCat(g('cat')):'',note:g('note'),gr:g('gr').replace(/\s+/g,' ')}}).filter(x=>x.name)}
 const grByName=n=>S.groups.find(g=>g.name.trim().toLowerCase()===String(n).trim().toLowerCase());
 async function pimpPick(file){toast('Datei wird gelesen …');let rows;
  try{rows=await readTable(file)}catch(e){toast('Datei konnte nicht gelesen werden. Bitte .xlsx oder .csv nehmen.');return}
  pimp=pimpRows(rows);if(!pimp.length){toast('Keine Namen in der Datei gefunden.');return}
- const seen=new Set();pimp.forEach(r=>{const k=r.name.toLowerCase();if(seen.has(k))r.on=false;seen.add(k)});pimpSheet()}
+ const seen=new Set();pimp.forEach(r=>{const k=r.name.toLowerCase();if(seen.has(k)){r.on=false;r.dup=true}seen.add(k)});pimpSheet()}
 const findPub=n=>S.pubs.find(p=>p.name.trim().toLowerCase()===n.trim().toLowerCase());
 function pimpSheet(){const on=pimp.filter(r=>r.on),neu=on.filter(r=>!findPub(r.name)).length,hasGr=pimp.some(r=>r.gr),newGr=[...new Set(on.filter(r=>r.gr&&!grByName(r.gr)).map(r=>r.gr.trim()))];
  sheet(`<h2>Verkündiger importieren</h2><p class="muted small">${pimp.length} Namen gefunden. Häkchen weg = wird nicht übernommen. Gruppe und Kategorie kannst du hier noch ändern.</p>
-<div class="implist">${pimp.map((r,i)=>{const ex=findPub(r.name);return `<div class="pimrow ${r.on?'':'off'}"><input type="checkbox" data-pim="${i}:on" ${r.on?'checked':''} aria-label="${esc(r.name)} übernehmen"><div><b>${esc(r.name)}</b><small class="muted">${r.phone?esc(r.phone):'ohne Telefon'}${ex?' · vorhanden – wird ergänzt':' · neu'}</small></div>
+<div class="implist">${pimp.map((r,i)=>{const ex=findPub(r.name);return `<div class="pimrow ${r.on?'':'off'}"><input type="checkbox" data-pim="${i}:on" ${r.on?'checked':''} aria-label="${esc(r.name)} übernehmen"><div><b>${esc(r.name)}</b><small class="muted">${r.phone?esc(r.phone)+' · ':''}${r.dup?'<b>doppelt in der Liste</b> – Häkchen setzen, wenn es eine andere Person ist':ex?'vorhanden – wird ergänzt':'neu'}</small></div>
 ${hasGr||S.groups.length?`<select data-pim="${i}:gr" aria-label="Dienstgruppe"><option value="" ${!r.gr?'selected':''}>${ex?'Gruppe unverändert':'ohne Gruppe'}</option>${[...new Set([...S.groups.map(g=>g.name),...pimp.map(x=>x.gr).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'de')).map(n=>`<option value="${esc(n)}" ${lc(r.gr)===lc(n)?'selected':''}>${esc(n)}${grByName(n)?'':' (neu)'}</option>`).join('')}</select>`:''}
 <select data-pim="${i}:cat" aria-label="Kategorie"><option value="" ${r.cat===''?'selected':''}>${ex?'unverändert':'Verkündiger'}</option>${Object.entries(CAT).map(([k,l])=>`<option value="${k}" ${r.cat===k?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}</div>
-${newGr.length?`<p class="small"><b>Neue Dienstgruppen</b> werden angelegt: ${newGr.map(esc).join(', ')}</p>`:''}<div class="actions"><button class="primary" data-act="pimp-go">${on.length} übernehmen (${neu} neu)</button><button data-act="close">Abbrechen</button></div>
+${newGr.length?`<p class="small"><b>Neue Dienstgruppen</b> werden angelegt: ${newGr.map(g=>esc(g)+(pimpAreas[g]?` <span class="muted">(${esc(pimpAreas[g])})</span>`:'')).join(', ')}</p>`:''}<div class="actions"><button class="primary" data-act="pimp-go">${on.length} übernehmen (${neu} neu)</button><button data-act="close">Abbrechen</button></div>
 <p class="muted small">Schon vorhandene Namen werden nicht doppelt angelegt – nur Telefon, Kategorie, Gruppe und Notiz werden ergänzt.</p>`)}
-function pimpGo(){let neu=0,upd=0,ng=0;const gid=n=>{if(!n||!n.trim())return '';let g=grByName(n);if(!g){g={id:uid(),name:n.trim()};S.groups.push(g);ng++}return g.id};
- for(const r of pimp){if(!r.on)continue;const p=findPub(r.name),g=gid(r.gr);
-  if(p){if(r.phone)p.phone=r.phone;if(r.cat)p.cat=r.cat;if(r.note)p.note=r.note;if(g)p.gr=g;upd++}
-  else{S.pubs.push({id:uid(),name:r.name,phone:r.phone,note:r.note,cat:r.cat||'v',gr:g});neu++}}
+function pimpGo(){let neu=0,upd=0,ng=0;const gid=n=>{if(!n||!n.trim())return '';let g=grByName(n);if(!g){g={id:uid(),name:n.trim(),area:''};S.groups.push(g);ng++}const a=pimpAreas[n]||pimpAreas[n.trim()];if(a)g.area=a;return g.id};
+ for(const r of pimp){if(!r.on)continue;const p=r.dup?null:findPub(r.name),g=gid(r.gr);
+  if(p){if(r.phone)p.phone=r.phone;if(r.cat)p.cat=r.cat;if(r.note)p.note=r.note;if(g)p.gr=g;if(r.sn)p.sn=r.sn;upd++}
+  else{S.pubs.push({id:uid(),name:r.name,phone:r.phone,note:r.note,cat:r.cat||'v',gr:g,sn:r.sn||''});neu++}}
  pimp=[];if(ng)pv='gruppen';save();closeSheet();toast(`${neu} Verkündiger neu angelegt${upd?`, ${upd} ergänzt`:''}${ng?`, ${ng} Dienstgruppe${ng===1?'':'n'} angelegt`:''}.`);if(location.hash==='#verkuendiger')render();else location.hash='#verkuendiger'}
 async function pimpTemplate(){const blob=buildXlsx([{name:'Verkündiger',w:[26,18,16,18,30],head:['Name','Telefon','Kategorie','Dienstgruppe','Notiz'],rows:[['Anna Beispiel','0151 1234567','Pionier','Gruppe Nord',''],['Max Muster','0160 7654321','Hilfspionier','Gruppe Süd',''],['Lena Probe','','Verkündiger','Gruppe Nord','Beispielzeilen löschen']]}]),nm='Vorlage-Verkuendiger.xlsx',f=new File([blob],nm,{type:blob.type});
  if(await cSave(f))return;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nm});return}catch(e){if(e.name==='AbortError')return}}
@@ -2896,6 +2912,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   pf:()=>{pf=b.dataset.k;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#plist').innerHTML=pubList()},
   pg:()=>{pg=b.dataset.k;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#plist').innerHTML=pubList()},
   pv:()=>{pv=b.dataset.k;render()},
+  'grp-tog':()=>{const k=b.dataset.k;grClosed.has(k)?grClosed.delete(k):grClosed.add(k);$('#plist').innerHTML=pubList()},
   'new-terr':()=>editTerr(),'edit-terr':()=>editTerr(id),'save-terr':()=>saveTerr(id),
   'del-terr':()=>{const t=T(id);ask(`Gebiet ${t.nr} mit Verlauf und Karte löschen?`,'Löschen',async()=>{S.terrs=S.terrs.filter(x=>x!==t);await dbDel('img:'+t.id);save();toast('Gebiet gelöscht.');location.hash='#gebiete'})},
   'new-pub':()=>editPub(),'edit-pub':()=>editPub(id),'save-pub':()=>savePub(id),
@@ -2961,7 +2978,7 @@ ${S.settings.gcid?`<button class="btn" data-act="gd-open" style="width:100%;marg
   'fd-add':()=>{const n=$('#fdnewname').value.trim();if(!n){toast('Bitte einen Namen eingeben.');return}if(S.folders.some(f=>f.name.trim().toLowerCase()===n.toLowerCase())){toast('Diesen Ordner gibt es schon.');return}S.folders.push({id:uid(),name:n});save();fdManage();if(location.hash==='#gebiete')render()},
   'fd-assign-ok':()=>{$$('[data-fdt]').forEach(c=>{const t=T(c.dataset.fdt);if(!t)return;if(c.checked)t.fd=id;else if(t.fd===id)t.fd=''});save();closeSheet();toast('Ordner gespeichert.');render()},
   'fd-del':()=>{const f=FD(id);ask(`Ordner „${f.name}“ löschen? Die Gebiete bleiben erhalten und landen in „Ohne Ordner“.`,'Löschen',()=>{S.folders=S.folders.filter(x=>x!==f);S.terrs.forEach(t=>{if(t.fd===f.id)t.fd=''});if(gfd===f.id)gfd='';save();render();fdManage()})},
-  'pimp-open':()=>sheet(`<h2>Verkündiger aus Excel importieren</h2><p>Wähle eine Excel-Datei (.xlsx) oder CSV-Datei mit deinen Verkündigern. Die App erkennt die Spalten <b>Name</b> (oder Vorname + Nachname), <b>Telefon</b>, <b>Kategorie</b>, <b>Dienstgruppe</b> und <b>Notiz</b> von selbst. Fehlende Dienstgruppen werden automatisch angelegt.</p>
+  'pimp-open':()=>sheet(`<h2>Verkündiger aus Excel importieren</h2><p>Wähle eine Excel-Datei (.xlsx) oder CSV-Datei mit deinen Verkündigern. Die App erkennt die Spalten <b>Name</b> (oder Vorname + Nachname), <b>Telefon</b>, <b>Kategorie</b>, <b>Dienstgruppe</b> und <b>Notiz</b> von selbst. Fehlende Dienstgruppen werden automatisch angelegt. Auch eine Liste mit <b>einer Spalte pro Gruppe</b> (oben „Gruppe 1“, „Gruppe 2“ …, darunter Orte und Namen) wird erkannt.</p>
 <div class="actions" style="display:grid;grid-template-columns:1fr"><label class="btn primary" style="margin:0">Excel- oder CSV-Datei wählen<input type="file" id="pimpfile" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label><button data-act="pimp-tpl">Leere Vorlage herunterladen</button></div>
 <p class="muted small">Bei „Kategorie“ erkennt die App z. B. Pionier, allg. Pionier, Hilfspionier oder HP. Leer = Verkündiger. Alte .xls-Dateien bitte in Excel erst als .xlsx speichern.</p>`),
   'pimp-tpl':pimpTemplate,'pimp-go':pimpGo,
