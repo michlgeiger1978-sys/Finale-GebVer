@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="admin";window.GV_VER="72"</script>
+<script>window.GV_APP="admin";window.GV_VER="73"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete Admin</title>
@@ -241,6 +241,16 @@ body{zoom:var(--zoom,1)}
 button.mc{padding:0;text-align:left;font:inherit;min-height:0}
 #mapfull{position:fixed;inset:0;z-index:30;background:#111;display:flex;flex-direction:column;color:#fff}.mfbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}.mfbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}.mfbar button{min-height:40px;background:#fff2;color:#fff;border-color:#fff4}.mfx{width:44px;font-size:24px;padding:0}
 .mfbox{flex:1;overflow:auto;display:grid;place-items:center;-webkit-overflow-scrolling:touch}.mfbox img{max-width:100%;max-height:100%;object-fit:contain;display:block}#mapfull.big .mfbox{display:block}#mapfull.big .mfbox img{max-width:none;max-height:none;width:260%}.mfhint{margin:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);font-size:13px;opacity:.7;text-align:center}
+.gtabs button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:15px}
+.omtop{display:flex;gap:8px;align-items:center;margin:12px 0 0}.omtop select{flex:1}.omname{flex:1;font-size:17px}
+.omwrap{position:relative;line-height:0;border-radius:12px;overflow:hidden;background:var(--sea)}.omwrap img{width:100%;display:block}.omsvg{position:absolute;inset:0;width:100%;height:100%}.omar{cursor:pointer}.omar:hover polygon{fill-opacity:.7}
+.omlab{font-weight:800;fill:#fff;paint-order:stroke;stroke:#0009;stroke-width:3px;pointer-events:none;font-family:inherit}
+.omleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:14px}.omleg span{display:inline-flex;align-items:center;gap:6px}.omleg i{width:14px;height:14px;border-radius:4px;display:inline-block;opacity:.85}
+#mapfull .omleg{padding:6px 12px calc(env(safe-area-inset-bottom) + 10px);color:#fff}#mapfull .omfs{border-radius:0;background:none}#mapfull:not(.big) .omfs{max-width:100%;}#mapfull.big .omfs{width:260%}#mapfull.big .omfs img{width:100%;max-width:none;max-height:none}
+#omed{position:fixed;inset:0;z-index:9;background:#1c2024;display:flex;flex-direction:column;color:#fff}#omed button{background:#ffffff1f;color:#fff;border-color:#fff5}#omed button.on{background:#fff;color:#1c2024}#omed button.primary{background:var(--pri,#2a6);border-color:transparent;color:#fff}#omed button:disabled{opacity:.45}#omed .seg{background:#ffffff14;border-color:#fff3}#omed .mfbar button{min-width:44px}#omed .mfbar .primary{background:var(--pri,#2a6);color:#fff}
+.omedtools{margin:0 10px}.omhint{margin:6px 12px;font-size:14px;opacity:.85;line-height:1.35}.omedbox{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.omedbox .omwrap{border-radius:0;min-width:100%}
+.omedbar{display:flex;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);align-items:center;flex-wrap:wrap}.omedbar button{flex:1 1 auto}.omedbar .muted{color:#fffb}
+.omempty p{margin:6px 0 12px}
 .nextlist{display:grid;gap:8px}.nextlist .fdh{margin:10px 0 0}.nx.kz{grid-template-columns:72px minmax(0,1fr) auto}.nx.kz.ueber{border-color:var(--mag)}.nx.kz .pill{align-self:start;font-size:12px}.kzp{font-weight:700}.chips.kzr{margin-bottom:8px}
 .nx{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
 .nxmap{display:grid;place-items:center;width:72px;height:54px;border-radius:9px;overflow:hidden;background:var(--sea);color:var(--seaink);font-size:24px;font-weight:800;text-decoration:none}.nxmap img{width:100%;height:100%;object-fit:cover}
@@ -1573,13 +1583,14 @@ async function getThumb(id){if(thMem.has(id))return thMem.get(id);let t=await db
 
 const CAT={v:'Verkündiger',h:'Hilfspionier',p:'Pionier'};
 const KINDS=()=>[...new Set(['Einladung Kongress','Gedächtnismahl',...(Array.isArray(S.settings.kinds)?S.settings.kinds:[])])];
-const blank=()=>({v:1,mode:'aufseher',me:{pid:'',name:''},settings:{name:'',ga:'',days:120,theme:'auto'},pubs:[],terrs:[],mine:[],folders:[],groups:[],hiddenEv:[],lib:[],sample:false,gaOk:false});
+const blank=()=>({v:1,mode:'aufseher',me:{pid:'',name:''},settings:{name:'',ga:'',days:120,theme:'auto'},pubs:[],terrs:[],mine:[],folders:[],groups:[],hiddenEv:[],lib:[],ovmaps:[],sample:false,gaOk:false});
 const pnum=v=>typeof v==='number'&&Number.isFinite(v)?Math.round(Math.min(1,Math.max(0,v))*1e4)/1e4:null;
 const normRows=a=>(Array.isArray(a)?a:[]).map(r=>{const o={s:String(r.s||''),n:String(r.n||''),name:String(r.name||''),note:String(r.note||''),x1:String(r.x1||''),x2:String(r.x2||''),st:String(r.st||'offen'),px:pnum(r.px),py:pnum(r.py),ty:['haus','mfh','gesch'].includes(r.ty)?r.ty:''};if(o.px==null||o.py==null)o.px=o.py=null;return o});
 const normalize=s=>{const b=blank();s=s&&typeof s==='object'?s:{};b.settings={...b.settings,...(s.settings||{})};b.sample=!!s.sample;
  b.mode=['aufseher','verk',''].includes(s.mode)?s.mode:'aufseher';b.gaOk=s.gaOk!==undefined?!!s.gaOk:b.mode==='aufseher';b.me={pid:String(s.me?.pid||''),name:String(s.me?.name||''),pin:/^[0-9a-f]{1,16}$/.test(s.me?.pin||'')?s.me.pin:'',lock:s.me?.lock===false?false:s.me?.lock===true?true:undefined};
  b.mine=(Array.isArray(s.mine)?s.mine:[]).map(m=>({id:String(m.id||uid()),nr:String(m.nr??''),name:String(m.name||''),size:String(m.size||''),homes:m.homes||'',note:String(m.note||''),img:!!m.img,out:String(m.out||''),back:String(m.back||''),from:String(m.from||''),cong:String(m.cong||''),k:String(m.k||''),days:+m.days||120,warn:Number.isFinite(+m.warn)&&m.warn!==''&&m.warn!=null?+m.warn:14,rows:normRows(m.rows),dr:normDr(m.dr),tc:m.tc&&typeof m.tc==='object'?m.tc:null,fh:String(m.fh||''),fdn:String(m.fdn||''),ih:String(m.ih||''),libk:m.libk?String(m.libk):undefined}));
  b.hiddenEv=(Array.isArray(s.hiddenEv)?s.hiddenEv:[]).map(String).slice(-2000);
+ b.ovmaps=(Array.isArray(s.ovmaps)?s.ovmaps:[]).filter(m=>m&&m.id).map(m=>({id:String(m.id),name:String(m.name||'Übersichtskarte'),w:+m.w||1000,h:+m.h||700,areas:(Array.isArray(m.areas)?m.areas:[]).filter(a=>a&&Array.isArray(a.pts)&&a.pts.length>=3).map(a=>({id:String(a.id||uid()),tid:String(a.tid||''),pts:a.pts.map(q=>[+(+q[0]).toFixed(4),+(+q[1]).toFixed(4)])}))}));
  b.lib=(Array.isArray(s.lib)?s.lib:[]).filter(x=>x&&x.k).map(x=>({k:String(x.k),id:String(x.id||''),nr:String(x.nr||''),fd:String(x.fd||''),fh:String(x.fh||''),ih:String(x.ih||''),name:String(x.name||'')})).slice(0,5000);
  b.groups=(Array.isArray(s.groups)?s.groups:[]).map(g=>({id:String(g.id||uid()),name:String(g.name||'Gruppe'),area:String(g.area||'')}));
  b.folders=(Array.isArray(s.folders)?s.folders:[]).map(f=>({id:String(f.id||uid()),name:String(f.name||'Ordner')}));
@@ -1663,8 +1674,8 @@ function gebList(){let L=S.terrs.slice().sort(byNr);
  return fdGroup(L)||'<p class="muted empty">Keine Gebiete gefunden.</p>'}
 let gview='liste',gnext=false,gtile='kacheln',gonly=false;
 const rGebiete=()=>`<section class="pad"><div class="head"><h1>Gebiete</h1><span class="actions" style="margin:0;flex-wrap:nowrap"><button data-act="imp-open">Hochladen</button><button class="primary" data-act="new-terr">+ Gebiet</button></span></div>
-<div class="seg" role="tablist"><button role="tab" data-act="gview" data-k="liste" class="${gview==='liste'?'on':''}" aria-selected="${gview==='liste'}">Liste</button><button role="tab" data-act="gview" data-k="uebersicht" class="${gview==='uebersicht'?'on':''}" aria-selected="${gview==='uebersicht'}">Was ist frei?</button><button role="tab" data-act="gview" data-k="kuerzlich" class="${gview==='kuerzlich'?'on':''}" aria-selected="${gview==='kuerzlich'}">Ausgaben</button></div>
-${!S.folders.length&&!S.groups.length?`<div class="orgrow"><span class="muted small">Ordnen in</span><button data-act="fd-manage">+ Ordner</button><button data-act="gr-manage">+ Dienstgruppen</button></div>`:fdBar()+grBar()}${gview==='uebersicht'?ovHTML():gview==='kuerzlich'?kzHTML():`<input id="gq" type="search" placeholder="Suchen: Nummer, Name, Verkündiger" value="${esc(gq)}" aria-label="Gebiete suchen">
+<div class="seg gtabs" role="tablist"><button role="tab" data-act="gview" data-k="liste" class="${gview==='liste'?'on':''}" aria-selected="${gview==='liste'}">Liste</button><button role="tab" data-act="gview" data-k="uebersicht" class="${gview==='uebersicht'?'on':''}" aria-selected="${gview==='uebersicht'}">Was ist frei?</button><button role="tab" data-act="gview" data-k="kuerzlich" class="${gview==='kuerzlich'?'on':''}" aria-selected="${gview==='kuerzlich'}">Ausgaben</button><button role="tab" data-act="gview" data-k="karte" class="${gview==='karte'?'on':''}" aria-selected="${gview==='karte'}">Karte</button></div>
+${gview==='karte'?omHTML():!S.folders.length&&!S.groups.length?`<div class="orgrow"><span class="muted small">Ordnen in</span><button data-act="fd-manage">+ Ordner</button><button data-act="gr-manage">+ Dienstgruppen</button></div>`:fdBar()+grBar()}${gview==='karte'?'':gview==='uebersicht'?ovHTML():gview==='kuerzlich'?kzHTML():`<input id="gq" type="search" placeholder="Suchen: Nummer, Name, Verkündiger" value="${esc(gq)}" aria-label="Gebiete suchen">
 <div class="chips scrollx">${(n=>[['alle','Alle',S.terrs.length],['frei','Frei',n.frei],['aus','Ausgegeben',n.aus],['ueber','Überfällig',n.ueber]])(S.terrs.reduce((a,t)=>{const x=stat(t);a[x==='frei'?'frei':'aus']++;if(x==='ueber')a.ueber++;return a},{frei:0,aus:0,ueber:0})).map(([k,l,n])=>`<button data-act="gf" data-k="${k}" class="${gf===k?'on':''}">${l} <span>${n}</span></button>`).join('')}</div>
 <div id="list">${gebList()}</div>`}</section>`;
 
@@ -2218,7 +2229,7 @@ function render(){const h=location.hash.slice(1)||'start';curT=null;let html,tab
  const o=$('#offl');if(o)o.textContent=inFrame?'In der Claude-Vorschau nicht verfügbar – erst in der Version auf GitHub Pages.':navigator.serviceWorker?.controller?'✓ Offline bereit: Die App funktioniert jetzt auch ohne Internet.':'Wird eingerichtet … Öffne die App einmal neu, dann ist sie offline bereit.';
  if($('.repto'))repToUI();
  const isEd=!!$('#med');document.body.classList.toggle('edlock',isEd);if(isEd)edInit(curT);else ED=null;
- loadThumbs();loadLogo();if(!isEd&&curT&&curT.img)prepMap(curT.id);
+ loadThumbs();loadLogo();omLoadImgs();if(!isEd&&curT&&curT.img)prepMap(curT.id);
  if(!isEd&&curT?.img)composite(curT).then(u=>{const i=$('#mapimg');if(u&&i)i.src=u})}
 
 /* ---------- Bottom-Sheet & Dialoge ---------- */
@@ -2426,6 +2437,7 @@ async function backupZip(prog){const files=[],maps={},extra={},used=new Set();
   let n=base,k=2;while(used.has(n.toLowerCase()))n=`${base} (${k++})`;used.add(n.toLowerCase());
   const name=n+'.'+bkExt(bkMime(u)),d=u8FromDataURL(u);bytes+=d.length;files.push([name,d]);maps[t.id]=name;if(i%10===0)await bkIdle()}
  let j=0;for(const e of S.lib){const u=await dbGet('img:lib:'+e.k);if(typeof u==='string'&&u.startsWith('data:image/')){const name=`bibliothek/${++j} ${bkSafe(e.nr||e.name||'')}.${bkExt(bkMime(u))}`.replace(' .','.');const d=u8FromDataURL(u);bytes+=d.length;files.push([name,d]);extra['lib:'+e.k]=name}}
+ for(const m of S.ovmaps||[]){const u=await dbGet('img:ov:'+m.id);if(typeof u==='string'&&u.startsWith('data:image/')){const name=`uebersichtskarten/${bkSafe(m.name)||m.id}.${bkExt(bkMime(u))}`;files.push([name,u8FromDataURL(u)]);extra['ov:'+m.id]=name}}
  for(const k of ['__hero','__logo']){const u=await dbGet('img:'+k);if(typeof u==='string'&&u.startsWith('data:image/')){const name=`design/${k.slice(2)}.${bkExt(bkMime(u))}`;files.push([name,u8FromDataURL(u)]);extra[k]=name}}
  files.unshift(['daten.json',JSON.stringify({app:'gebietsverwaltung',v:2,date:today(),state:S,maps,extra})]);
  files.push(['LIESMICH.txt',`Backup der Gebietsverwaltung vom ${fmt(today())}\r\n\r\nWiederherstellen: App öffnen > Einstellungen > Daten & Backup > Backup laden > diese ZIP-Datei auswählen.\r\nDie ZIP-Datei dafür NICHT entpacken.\r\n\r\nIm Ordner „karten“ liegen alle ${Object.keys(maps).length} Gebietskarten zusätzlich als Bilder zum Ansehen.\r\n`]);
@@ -2731,6 +2743,110 @@ function kzHTML(){const A=kzEvents(),n=k=>A.filter(e=>e.st===k).length,unt=n('au
 <div class="ovtools"><div class="seg sm"><button data-act="kzv" data-k="liste" class="${kzv==='liste'?'on':''}">Liste</button><button data-act="kzv" data-k="karten" class="${kzv==='karten'?'on':''}">Karten</button></div>${[['alle','Alle',A.length],['unterwegs','Noch unterwegs',unt],['zurueck','Zurück',zur]].map(([k,l,c])=>`<button data-act="kzf" data-k="${k}" class="chipb ${kzf===k?'on':''}" aria-pressed="${kzf===k}">${l} ${c}</button>`).join('')}</div>
 <p class="muted small legend"><span class="lg aus"></span>unterwegs <span class="lg ueber"></span>überfällig <span class="lg frei"></span>zurück</p>
 ${body}`}
+/* ---------- Übersichtskarte: Gebiete farbig nach Verfügbarkeit / Alter / Bearbeitung ---------- */
+let omId='',omMode='frei';
+const OMM=[['frei','Verfügbarkeit'],['alter','Alter'],['bearb','In Bearbeitung']];
+const OMC={
+ frei:[['frei','#2e9d5b','Frei'],['aus','#e8a317','Ausgegeben'],['ueber','#d64545','Überfällig']],
+ alter:[['a3','#2e9d5b','unter 3 Monaten'],['a6','#a3c93a','3–6 Monate'],['a12','#f2c230','6–12 Monate'],['a99','#e8792b','über 1 Jahr'],['nie','#c0392b','noch nie'],['aus','#3b7dd8','in Bearbeitung']],
+ bearb:[['frei','#b8c2cc','frei'],['b30','#8cc0f0','unter 30 Tagen'],['b90','#3b7dd8','30–90 Tage'],['b99','#1f4e99','über 90 Tage'],['ueber','#d64545','überfällig']]};
+const omKey=(t,mode)=>{if(!t)return '';const st=stat(t),c=cur(t);
+ if(mode==='frei')return st;
+ if(mode==='alter'){if(c)return 'aus';const d=sinceFree(t);return d===Infinity?'nie':d<=91?'a3':d<=182?'a6':d<=365?'a12':'a99'}
+ if(!c)return 'frei';if(st==='ueber')return 'ueber';const d=diff(c.out);return d<30?'b30':d<=90?'b90':'b99'};
+const omCol=(t,mode)=>(OMC[mode].find(x=>x[0]===omKey(t,mode))||[0,'#999'])[1];
+const omMap=()=>{if(!Array.isArray(S.ovmaps))S.ovmaps=[];return S.ovmaps.find(m=>m.id===omId)||S.ovmaps[0]};
+const omCentroid=pts=>{let a=0,x=0,y=0;for(let i=0;i<pts.length;i++){const [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length],f=x1*y2-x2*y1;a+=f;x+=(x1+x2)*f;y+=(y1+y2)*f}if(Math.abs(a)<1e-9){const n=pts.length;return [pts.reduce((s,q)=>s+q[0],0)/n,pts.reduce((s,q)=>s+q[1],0)/n]}return [x/(3*a),y/(3*a)]};
+function omSVG(m,mode,edit){const W=m.w,H=m.h,fs=Math.max(12,Math.round(W/34));
+ return `<svg class="omsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="${edit?'true':'false'}">${m.areas.map(a=>{const t=T(a.tid),pts=a.pts.map(q=>(q[0]*W).toFixed(1)+','+(q[1]*H).toFixed(1)).join(' '),[cx,cy]=omCentroid(a.pts),col=edit?(t?'#3b7dd8':'#999'):omCol(t,mode);
+  return `<g class="omar" ${edit?`data-oa="${esc(a.id)}"`:`data-act="om-area" data-id="${esc(a.id)}"`} role="button" aria-label="Gebiet ${esc(t?t.nr:'?')}"><polygon points="${pts}" fill="${col}" fill-opacity="${edit?.25:.5}" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${t?`<text x="${(cx*W).toFixed(1)}" y="${(cy*H).toFixed(1)}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" class="omlab">${esc(t.nr)}</text>`:''}</g>`}).join('')}</svg>`}
+function omLegend(m,mode){const cnt={};m.areas.forEach(a=>{const k=omKey(T(a.tid),mode);if(k)cnt[k]=(cnt[k]||0)+1});
+ return `<div class="omleg">${OMC[mode].map(([k,c,l])=>`<span><i style="background:${c}"></i>${l} <b>${cnt[k]||0}</b></span>`).join('')}</div>`}
+function omHTML(){const m=omMap();
+ if(!m)return `<div class="ovsum omempty"><b>Übersichtskarte</b><p>Lade eine Karte mit mehreren Gebieten hoch, z. B. „Bollensee 1–12“. Danach zeichnest du die Gebiete einmal ein. Die App färbt sie dann automatisch nach Verfügbarkeit, Alter oder Bearbeitung – und aktualisiert die Farben bei jeder Ausgabe und Rückgabe.</p><label class="btn primary" style="margin:0">Übersichtskarte hochladen<input type="file" id="omfile" accept="image/*,application/pdf,.pdf" hidden></label></div>`;
+ const unass=S.terrs.length?m.areas.filter(a=>!T(a.tid)).length:0;
+ return `<div class="omtop">${S.ovmaps.length>1?`<select id="omsel" aria-label="Übersichtskarte wählen">${S.ovmaps.map(x=>`<option value="${esc(x.id)}" ${x===m?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:`<b class="omname">${esc(m.name)}</b>`}<button data-act="om-menu">Bearbeiten</button></div>
+<div class="chips scrollx">${OMM.map(([k,l])=>`<button data-act="om-mode" data-k="${k}" class="${omMode===k?'on':''}">${l}</button>`).join('')}</div>
+${m.areas.length?'':`<div class="status">Noch keine Gebiete eingezeichnet. <button class="link" data-act="om-edit">Jetzt einzeichnen</button></div>`}
+<div class="omwrap"><img data-omimg="${esc(m.id)}" alt="Übersichtskarte ${esc(m.name)}">${omSVG(m,omMode)}<button class="mfbtn" data-act="om-full">⤢ Vollbild</button></div>
+${m.areas.length?omLegend(m,omMode):''}<p class="muted small">Tippe auf ein Gebiet für Details.${unass?` ${unass} Fläche(n) ohne Gebiet.`:''}</p>`}
+async function omLoadImgs(){for(const im of $$('img[data-omimg]')){if(im.src)continue;const u=await getImg('ov:'+im.dataset.omimg);if(u&&im.isConnected)im.src=u}}
+async function omImport(f){if(!f)return;let u;try{u=isPdf(f)?await pdfToImg(f):await resizeImgMax(f,2600)}catch(e){toast('Die Datei konnte nicht gelesen werden.');return}
+ const dim=await new Promise(res=>{const i=new Image();i.onload=()=>res([i.naturalWidth,i.naturalHeight]);i.onerror=()=>res([1000,700]);i.src=u});
+ const m={id:uid(),name:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim()||'Übersichtskarte',w:dim[0],h:dim[1],areas:[]};
+ try{await dbPut('img:ov:'+m.id,u)}catch(e){toast('Speicher ist voll.');return}
+ S.ovmaps.push(m);omId=m.id;save();render();setTimeout(()=>omEdit(),200)}
+function resizeImgMax(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k|0;c.height=im.height*k|0;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.86);freeCv(c);URL.revokeObjectURL(u);res(d)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function omArea(id){const m=omMap(),a=m&&m.areas.find(x=>x.id===id);if(!a)return;const t=T(a.tid);
+ if(!t){sheet(`<h2>Fläche ohne Gebiet</h2><p>Diese Fläche ist noch keinem Gebiet zugeordnet.</p><div class="actions"><button class="primary" data-act="om-edit">Gebiete einzeichnen</button><button data-act="close">Schließen</button></div>`);return}
+ const c=cur(t),d=sinceFree(t);
+ sheet(`<h2>Gebiet ${esc(t.nr)}${t.name?' · '+esc(t.name):''}</h2><div class="status">${c?`Ausgegeben an <b>${esc(pname(c.pid))}</b> seit ${fmt(c.out)} · ${tg(diff(c.out))}${stat(t)==='ueber'?' · <b>überfällig</b>':''}`:d===Infinity?'Frei · noch nie bearbeitet':`Frei seit ${fmt(t.log.find(x=>x.back).back)} · ${tg(d)}`}</div>
+<div class="actions">${c?`<button class="primary" data-act="om-go" data-k="ein" data-id="${esc(t.id)}">Rückgabe</button>`:`<button class="primary" data-act="om-go" data-k="aus" data-id="${esc(t.id)}">Ausgeben</button>`}<a class="btn" href="#gebiet-${esc(t.id)}" data-act="close">Gebiet öffnen</a></div>`)}
+function omMenu(){const m=omMap();if(!m)return;sheet(`<h2>Übersichtskarte</h2><label>Name<input id="omname" value="${esc(m.name)}"></label>
+<div class="actions" style="flex-direction:column;align-items:stretch"><button class="primary" data-act="om-edit">Gebiete einzeichnen / ändern</button><label class="btn" style="margin:0">Weitere Übersichtskarte hochladen<input type="file" id="omfile" accept="image/*,application/pdf,.pdf" hidden></label><button class="danger" data-act="om-del">Diese Übersichtskarte löschen</button></div>`)}
+async function omFull(){const m=omMap();if(!m)return;const u=await getImg('ov:'+m.id);if(!u)return;$('#mapfull')?.remove();
+ const d=document.createElement('div');d.id='mapfull';d.setAttribute('role','dialog');
+ d.innerHTML=`<div class="mfbar"><b>${esc(m.name)}</b><button data-mf="z">Vergrößern</button><button data-mf="x" class="mfx" aria-label="Schließen">×</button></div><div class="mfbox"><div class="omwrap omfs"><img alt="">${omSVG(m,omMode)}</div></div>${omLegend(m,omMode)}`;
+ d.querySelector('img').src=u;document.body.appendChild(d);
+ d.addEventListener('click',e=>{const k=e.target.closest('[data-mf]')?.dataset.mf;if(k==='x')d.remove();else if(k==='z'){d.classList.toggle('big');e.target.textContent=d.classList.contains('big')?'Ganz zeigen':'Vergrößern'}
+  const g=e.target.closest('[data-act=om-area]');if(g){d.remove();omArea(g.dataset.id)}})}
+/* --- Editor --- */
+let OE=null;
+async function omEdit(){const m=omMap();if(!m)return;closeSheet();const u=await getImg('ov:'+m.id);if(!u)return;
+ OE={m,pts:[],tool:'ecken',z:1,u,sel:''};$('#omed')?.remove();const d=document.createElement('div');d.id='omed';document.body.appendChild(d);omDraw();
+ {const bx=$('.omedbox');if(bx){const fit=bx.clientHeight/(bx.clientWidth*m.h/m.w);OE.z=Math.max(1,Math.min(3,+(fit*0.95).toFixed(2)));omDraw();const b2=$('.omedbox');b2.scrollLeft=(b2.scrollWidth-b2.clientWidth)/2}}
+ d.addEventListener('click',omClick)}
+function omDraw(){const d=$('#omed');if(!d||!OE)return;const {m,pts}=OE,W=m.w,H=m.h,sc=$('.omedbox')?.scrollTop||0,sl=$('.omedbox')?.scrollLeft||0;
+ const cur_=pts.length?`<polyline points="${pts.map(q=>(q[0]*W).toFixed(1)+','+(q[1]*H).toFixed(1)).join(' ')}" fill="${pts.length>2?'#d64545':'none'}" fill-opacity=".2" stroke="#d64545" stroke-width="3" vector-effect="non-scaling-stroke"/>${pts.map((q,i)=>`<circle cx="${(q[0]*W).toFixed(1)}" cy="${(q[1]*H).toFixed(1)}" r="${Math.max(4,W/180)/OE.z}" fill="${i?'#fff':'#d64545'}" stroke="#d64545" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}`:'';
+ d.innerHTML=`<div class="mfbar"><b>Gebiete einzeichnen</b><button data-oe="zo" aria-label="Verkleinern">−</button><button data-oe="zi" aria-label="Vergrößern">+</button><button data-oe="done" class="primary">Fertig</button></div>
+<div class="omedtools seg sm"><button data-oe="t-ecken" class="${OE.tool==='ecken'?'on':''}">Ecken tippen</button><button data-oe="t-auto" class="${OE.tool==='auto'?'on':''}">Automatisch</button></div>
+<p class="omhint">${pts.length?`${pts.length} Ecke${pts.length===1?'':'n'} gesetzt. Weiter tippen, dann „Fläche speichern“. Ecken rasten an vorhandenen Ecken ein.`:OE.tool==='auto'?'In ein Gebiet tippen – die App sucht die blaue Grenzlinie. Klappt es nicht, nimm „Ecken tippen“.':'Tippe die Ecken eines Gebiets der Reihe nach an. Tippe auf eine fertige Fläche, um sie zu ändern.'}</p>
+<div class="omedbox"><div class="omwrap" style="width:${OE.z*100}%"><img src="${OE.u}" alt="">${omSVG(m,'frei',true).replace('</svg>',cur_+'</svg>')}</div></div>
+<div class="omedbar">${pts.length?`<button data-oe="undo">Letzte Ecke weg</button><button data-oe="cancel">Abbrechen</button><button class="primary" data-oe="save" ${pts.length<3?'disabled':''}>Fläche speichern</button>`:`<span class="muted small">${m.areas.length} Fläche${m.areas.length===1?'':'n'} eingezeichnet · ${m.areas.filter(a=>T(a.tid)).length} zugeordnet</span>`}</div>`;
+ const b=$('.omedbox');if(b){b.scrollTop=sc;b.scrollLeft=sl}}
+function omSnap(nx,ny){const {m}=OE,img=$('#omed .omwrap img');const pxw=img?img.getBoundingClientRect().width:1000,tol=14/pxw;let best=null,bd=tol;
+ for(const a of m.areas)for(const q of a.pts){const dd=Math.hypot((q[0]-nx),(q[1]-ny)*m.h/m.w);if(dd<bd){bd=dd;best=q}}return best?[best[0],best[1]]:[nx,ny]}
+async function omClick(e){if(!OE)return;const k=e.target.closest('[data-oe]')?.dataset.oe;
+ if(k){if(k==='zi'){OE.z=Math.min(4,OE.z*1.5);omDraw()}else if(k==='zo'){OE.z=Math.max(1,OE.z/1.5);omDraw()}else if(k==='t-ecken'||k==='t-auto'){OE.tool=k.slice(2);OE.pts=[];omDraw()}
+  else if(k==='undo'){OE.pts.pop();omDraw()}else if(k==='cancel'){OE.pts=[];omDraw()}else if(k==='save'){omAssign(OE.pts.slice(),null)}
+  else if(k==='done'){$('#omed')?.remove();OE=null;render()}return}
+ const img=e.target.closest('.omwrap')?.querySelector('img');if(!img)return;const r=img.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;if(nx<0||ny<0||nx>1||ny>1)return;
+ const hit=e.target.closest('[data-oa]');
+ if(!OE.pts.length&&hit){omAreaEdit(hit.dataset.oa);return}
+ if(OE.tool==='auto'&&!OE.pts.length){toast('Fläche wird gesucht …');const poly=await omAuto(OE.u,nx,ny);if(!poly){toast('Keine geschlossene Grenze gefunden – bitte „Ecken tippen“.');return}OE.pts=poly;omDraw();return}
+ const q=omSnap(nx,ny);if(OE.pts.length>2){const f=OE.pts[0];if(Math.hypot(q[0]-f[0],(q[1]-f[1])*OE.m.h/OE.m.w)<12/r.width){omAssign(OE.pts.slice(),null);return}}
+ OE.pts.push([+q[0].toFixed(4),+q[1].toFixed(4)]);omDraw()}
+function omAreaEdit(id){const a=OE.m.areas.find(x=>x.id===id);if(!a)return;const t=T(a.tid);
+ sheet(`<h2>Fläche ${t?'Gebiet '+esc(t.nr):'ohne Gebiet'}</h2><div class="actions" style="flex-direction:column;align-items:stretch"><button class="primary" data-act="om-reassign" data-id="${esc(id)}">Anderes Gebiet zuordnen</button><button data-act="om-redraw" data-id="${esc(id)}">Neu zeichnen</button><button class="danger" data-act="om-adel" data-id="${esc(id)}">Fläche löschen</button></div>`)}
+let omPend=null,omq='';
+function omAssign(pts,areaId){omPend={pts,areaId};omq='';omPick()}
+function omPick(){const used=new Set(OE.m.areas.map(a=>a.tid)),q=omq.trim().toLowerCase();
+ const L=S.terrs.filter(t=>!q||`${t.nr} ${t.name}`.toLowerCase().includes(q)).sort((a,b)=>(used.has(a.id)?1:0)-(used.has(b.id)?1:0)||byNr(a,b));
+ sheet(`<h2>Welches Gebiet ist das?</h2><input id="omq" type="search" placeholder="Nummer oder Name" value="${esc(omq)}"><div class="gplist" id="omlist" style="margin-top:8px">${omPickList(L,used)}</div>${S.terrs.length?'':'<p class="muted">Noch keine Gebiete angelegt.</p>'}<div class="actions"><button data-act="om-noterr">Ohne Gebiet speichern</button></div>`)}
+const omPickList=(L,used)=>L.slice(0,200).map(t=>`<button class="item gpi" data-act="om-pick" data-id="${esc(t.id)}"><span class="nr">${esc(t.nr)}</span><span class="grow"><b>${esc(tname(t))}</b><small>${used.has(t.id)?'schon eingezeichnet':'noch nicht eingezeichnet'}</small></span></button>`).join('');
+function omSave(tid){const p=omPend;omPend=null;if(!p||!OE)return;closeSheet();
+ if(p.areaId){const a=OE.m.areas.find(x=>x.id===p.areaId);if(a){if(p.pts)a.pts=p.pts;a.tid=tid}}
+ else OE.m.areas.push({id:uid(),tid,pts:p.pts});
+ if(tid)OE.m.areas.forEach(a=>{if(a.tid===tid&&a.pts!==(p.pts||[]))0});
+ OE.pts=[];save();omDraw();if(tid)toast(`Gebiet ${T(tid)?.nr} eingezeichnet.`)}
+/* automatische Flächensuche: blaue Grenzlinien als Wand, Fläche fluten, Umriss nachfahren */
+async function omAuto(u,nx,ny){const im=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u});if(!im)return null;
+ const W=Math.min(1200,im.naturalWidth),H=Math.round(im.naturalHeight*W/im.naturalWidth),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);const D=x.getImageData(0,0,W,H).data;freeCv(c);
+ const N=W*H;let wall=new Uint8Array(N);for(let i=0,p=0;i<N;i++,p+=4){const r=D[p],g=D[p+1],b=D[p+2];if(b-r>=22&&b-g>=8&&r<170&&b<215)wall[i]=1}
+ const dil=(a,n)=>{for(let k=0;k<n;k++){const o=new Uint8Array(N);for(let y=0;y<H;y++){const yw=y*W;for(let xx=0;xx<W;xx++){const i=yw+xx;if(a[i]||(xx&&a[i-1])||(xx<W-1&&a[i+1])||(y&&a[i-W])||(y<H-1&&a[i+W]))o[i]=1}}a=o}return a};
+ wall=dil(wall,2);let sx=Math.round(nx*(W-1)),sy=Math.round(ny*(H-1));
+ if(wall[sy*W+sx]){let f=false;for(let rr=1;rr<10&&!f;rr++)for(let dy=-rr;dy<=rr&&!f;dy++)for(let dx=-rr;dx<=rr&&!f;dx++){const X=sx+dx,Y=sy+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&!wall[Y*W+X]){sx=X;sy=Y;f=true}}if(!f)return null}
+ let reg=new Uint8Array(N),q=new Int32Array(N),h=0,t=0,cnt=0,edge=false;q[t++]=sy*W+sx;reg[sy*W+sx]=1;
+ while(h<t){const i=q[h++];cnt++;const X=i%W,Y=(i/W)|0;if(X===0||Y===0||X===W-1||Y===H-1)edge=true;
+  if(X>0&&!reg[i-1]&&!wall[i-1]){reg[i-1]=1;q[t++]=i-1}if(X<W-1&&!reg[i+1]&&!wall[i+1]){reg[i+1]=1;q[t++]=i+1}if(Y>0&&!reg[i-W]&&!wall[i-W]){reg[i-W]=1;q[t++]=i-W}if(Y<H-1&&!reg[i+W]&&!wall[i+W]){reg[i+W]=1;q[t++]=i+W}}
+ if(edge||cnt>N*0.25||cnt<N*0.002)return null;
+ reg=dil(reg,2);let st=-1;for(let i=0;i<N;i++)if(reg[i]){st=i;break}if(st<0)return null;
+ const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1],at=(X,Y)=>X>=0&&Y>=0&&X<W&&Y<H&&reg[Y*W+X];
+ let X=st%W,Y=(st/W)|0;const x0=X,y0=Y,pts=[[X,Y]];let dir=7,steps=0;
+ while(steps++<400000){let k,found=false;for(k=0;k<8;k++){const d=(dir+6+k)%8;if(at(X+DX[d],Y+DY[d])){X+=DX[d];Y+=DY[d];dir=d;found=true;break}}if(!found)break;if(X===x0&&Y===y0)break;pts.push([X,Y])}
+ const dp=(P,eps)=>{if(P.length<3)return P;let md=0,mi=0;const [ax,ay]=P[0],[bx,by]=P[P.length-1],L=Math.hypot(bx-ax,by-ay)||1;for(let i=1;i<P.length-1;i++){const d=Math.abs((by-ay)*P[i][0]-(bx-ax)*P[i][1]+bx*ay-by*ax)/L;if(d>md){md=d;mi=i}}return md>eps?[...dp(P.slice(0,mi+1),eps).slice(0,-1),...dp(P.slice(mi),eps)]:[P[0],P[P.length-1]]};
+ const half=Math.floor(pts.length/2),S1=dp(pts.slice(0,half+1),1.6),S2=dp(pts.slice(half),1.6),poly=[...S1.slice(0,-1),...S2.slice(0,-1)];
+ if(poly.length<3)return null;return poly.map(([a,b])=>[+(a/(W-1)).toFixed(4),+(b/(H-1)).toFixed(4)])}
 function loadThumbs(){const ims=$$('img[data-thumb]');if(!ims.length)return;const go=im=>getThumb(im.dataset.thumb).then(u=>{if(u)im.src=u});
  if(!('IntersectionObserver' in window)){ims.forEach(go);return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);go(e.target)}}),{rootMargin:'300px'});ims.forEach(i=>io.observe(i))}
 
@@ -3044,6 +3160,12 @@ let acts={};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  acts={
   close:closeSheet,ok:()=>{const f=pending;closeSheet();f&&f()},
+  'om-mode':()=>{omMode=b.dataset.k;render()},'om-area':()=>omArea(b.dataset.id),'om-menu':omMenu,'om-full':omFull,'om-edit':()=>omEdit(),
+  'om-go':()=>vorgang(b.dataset.id,b.dataset.k),
+  'om-del':()=>{const m=omMap();if(!m)return;ask(`Übersichtskarte „${m.name}“ löschen? Die Gebiete selbst bleiben erhalten.`,'Löschen',async()=>{S.ovmaps=S.ovmaps.filter(x=>x!==m);await dbDel('img:ov:'+m.id);omId='';save();render()})},
+  'om-pick':()=>omSave(b.dataset.id),'om-noterr':()=>omSave(''),
+  'om-reassign':()=>omAssign(null,b.dataset.id),'om-redraw':()=>{const id=b.dataset.id;OE.m.areas=OE.m.areas.filter(a=>a.id!==id);closeSheet();save();omDraw();toast('Jetzt die Fläche neu einzeichnen.')},
+  'om-adel':()=>{const id=b.dataset.id;OE.m.areas=OE.m.areas.filter(a=>a.id!==id);closeSheet();save();omDraw()},
   'gp-open':gpOpen,'gp-back':()=>gpBack(),'gp-pick':()=>gpBack(b.dataset.id),'gp-f':()=>{gpk.f=b.dataset.k;gpSheet()},'gp-v':()=>{gpk.view=b.dataset.k;gpSheet()},'map-full':()=>mapFull(b.dataset.id),
   scan,ausgabe:()=>vorgang(null,'aus'),eingabe:()=>vorgang(null,'ein'),vorgang:()=>vorgang(id),
   'do-aus':()=>doV(a,id),'do-ein':()=>doV(a,id),'do-erneut':()=>doV(a,id),
@@ -3149,6 +3271,8 @@ document.addEventListener('click',e=>{if(e.target.id==='zi')$('#zw').classList.t
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='vpq'){vpq=t.value;vpRefresh()}
  if(t.id==='gpq'){gpk.q=t.value;gpRefresh()}
+ if(t.id==='omq'){omq=t.value;const used=new Set(OE?OE.m.areas.map(a=>a.tid):[]),q=omq.trim().toLowerCase();$('#omlist').innerHTML=omPickList(S.terrs.filter(x=>!q||`${x.nr} ${x.name}`.toLowerCase().includes(q)).sort((a,b)=>(used.has(a.id)?1:0)-(used.has(b.id)?1:0)||byNr(a,b)),used)}
+ if(t.id==='omname'){const m=omMap();if(m){m.name=t.value.trim()||'Übersichtskarte';save()}}
  if(t.id==='impfdnew')impFdNew=t.value;if(t.id==='impgrnew')impGrNew=t.value;
  if(t.dataset.look==='accent'){S.settings.look={...look(),accent:t.value};applyLook()}
  if(t.id==='gq'){gq=t.value;$('#list').innerHTML=gebList()}
@@ -3157,6 +3281,8 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.cell&&curT){const [i,f]=t.dataset.cell.split(':');if(curT.rows[i]){curT.rows[i][f]=t.value;save()}}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='vt')vorgang(t.value,vmode,vpre,vwish);
+ if(t.id==='omsel'){omId=t.value;render()}
+ if(t.id==='omfile'&&t.files[0]){const f=t.files[0];t.value='';closeSheet();omImport(f)}
  if(t.id==='gpsort'||t.id==='gpfd'||t.id==='gpgr'){gpk[{gpsort:'sort',gpfd:'fd',gpgr:'gr'}[t.id]]=t.value;gpRefresh()}
  if(t.id==='vk'){const l=$('#vkxl');if(l)l.style.display=t.value==='+'?'':'none';if(t.value==='+')$('#vkx')?.focus()}
  if(t.id==='kinds'){S.settings.kinds=t.value.split('\n').map(x=>x.trim()).filter(Boolean);save();toast('Gespeichert.')}
