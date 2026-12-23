@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="verk";window.GV_VER="75"</script>
+<script>window.GV_APP="verk";window.GV_VER="76"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete</title>
@@ -1670,12 +1670,24 @@ ${p.stats?`<div class="stats"><button class="stbtn" data-act="statgo" data-k="fr
 <section class="pad">${bkBanner()}${rb}${p.secs.filter(k=>!p.off.includes(k)).map(k=>sec[k]()).join('\n')}</section>`}
 
 let gq='',gf='alle',gfd='',ggr='';
+/* Gebietssuche: findet „3“ = „003“, „11-3“ = „11-03“ = „11 03“ = „1103“, Groß/klein und Umlaute egal */
+const snorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/\d+/g,m=>String(+m)).replace(/[^a-z0-9]+/g,' ').trim();
+const sdig=x=>String(x||'').replace(/\D+/g,'').replace(/^0+(?=\d)/,'');
+function tScore(t,q,extra){const qn=snorm(q);if(!qn)return 1;const nn=snorm(t.nr),qd=sdig(q),nd=sdig(t.nr);
+ if(nn===qn||(qd&&qd===nd&&/^[\d\s\-_./]+$/.test(q.trim())))return 3;
+ if(qd&&/^[\d\s\-_./]+$/.test(q.trim())&&(String(t.nr).match(/\d+/g)||[]).some(g=>String(+g)===qd))return 2.5;
+ if(nn.startsWith(qn)||(qd&&nd.startsWith(qd)&&/^[\d\s\-_./]+$/.test(q.trim())))return 2;
+ const hay=' '+snorm(`${t.nr} ${t.name} ${extra||''}`)+' ';return qn.split(' ').every(w=>hay.includes(w))?1:0}
+function tSearch(L,q,extra){if(!String(q||'').trim())return L;return L.map(t=>[t,tScore(t,q,extra?extra(t):'')]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||byNr(a[0],b[0])).map(x=>x[0])}
+const tExtra=t=>`${cur(t)?pname(cur(t).pid):''} ${fdName(t.fd)} ${grName(t.gr)}`;
 function gebList(){let L=S.terrs.slice().sort(byNr);
- if(gf!=='alle')L=L.filter(t=>gf==='aus'?stat(t)!=='frei':stat(t)===gf);
- if(gfd)L=L.filter(t=>gfd==='__none'?!FD(t.fd):t.fd===gfd);L=grFilter(L);
- if(gq){const q=gq.toLowerCase();L=L.filter(t=>`${t.nr} ${t.name} ${cur(t)?pname(cur(t).pid):''} ${fdName(t.fd)}`.toLowerCase().includes(q))}
+ if(gq.trim()){const R=tSearch(L,gq,tExtra),hid=(gf!=='alle'||gfd||ggr)?R.filter(t=>!gebFilt([t]).length).length:0;
+  if(!S.terrs.length)return '';if(!R.length)return `<p class="muted empty">Kein Gebiet passt zu „${esc(gq)}“. Gesucht wurde in allen ${S.terrs.length} Gebieten.</p>`;
+  return `<p class="muted small" style="margin:4px 0 8px">${R.length} Treffer in allen Gebieten${hid?` – ${hid} davon außerhalb des gewählten Filters`:''}</p>${R.map(rowT).join('')}`}
+ L=gebFilt(L);
  if(!S.terrs.length)return '<p class="muted empty">Noch keine Gebiete. Tippe auf „+ Gebiet“, um das erste anzulegen.</p>';
  return fdGroup(L)||'<p class="muted empty">Keine Gebiete gefunden.</p>'}
+function gebFilt(L){if(gf!=='alle')L=L.filter(t=>gf==='aus'?stat(t)!=='frei':stat(t)===gf);if(gfd)L=L.filter(t=>gfd==='__none'?!FD(t.fd):t.fd===gfd);return grFilter(L)}
 let gview='liste',gnext=false,gtile='kacheln',gonly=false;
 const rGebiete=()=>`<section class="pad"><div class="head"><h1>Gebiete</h1><span class="actions" style="margin:0;flex-wrap:nowrap"><button data-act="imp-open">Hochladen</button><button class="primary" data-act="new-terr">+ Gebiet</button></span></div>
 <div class="seg gtabs" role="tablist"><button role="tab" data-act="gview" data-k="liste" class="${gview==='liste'?'on':''}" aria-selected="${gview==='liste'}">Liste</button><button role="tab" data-act="gview" data-k="uebersicht" class="${gview==='uebersicht'?'on':''}" aria-selected="${gview==='uebersicht'}">Was ist frei?</button><button role="tab" data-act="gview" data-k="kuerzlich" class="${gview==='kuerzlich'?'on':''}" aria-selected="${gview==='kuerzlich'}">Ausgaben</button><button role="tab" data-act="gview" data-k="karte" class="${gview==='karte'?'on':''}" aria-selected="${gview==='karte'}">Karte</button></div>
@@ -2312,7 +2324,7 @@ function gpList(){const m=gpM(),q=gpk.q.trim().toLowerCase(),f=gpk.f;
  if(f==='nie')L=L.filter(t=>!t.log.length);else if(f==='lang')L=L.filter(t=>sinceFree(t)>182);else if(f==='kurz')L=L.filter(t=>sinceFree(t)<=60);
  else if(f==='ueber')L=L.filter(t=>stat(t)==='ueber');else if(f==='frei')L=L.filter(t=>!cur(t));else if(f==='aus')L=L.filter(t=>!!cur(t));
  if(gpk.fd)L=L.filter(t=>gpk.fd==='__none'?!FD(t.fd):t.fd===gpk.fd);if(gpk.gr)L=L.filter(t=>gpk.gr==='__none'?!GR(t.gr):t.gr===gpk.gr);
- if(q)L=L.filter(t=>`${t.nr} ${t.name} ${fdName(t.fd)} ${grName(t.gr)} ${cur(t)?pname(cur(t).pid):''}`.toLowerCase().includes(q));
+ if(q){const R=tSearch(L,q,tExtra);if(gpk.sort==='nr')return R;L=R}
  const nm=(a,b)=>tname(a).localeCompare(tname(b),'de',{numeric:true})||byNr(a,b),SO=['ueber','aus','frei'];
  const by={nr:byNr,name:nm,status:(a,b)=>SO.indexOf(stat(a))-SO.indexOf(stat(b))||byNr(a,b),
   lang:m==='ein'?(a,b)=>diff(cur(b).out)-diff(cur(a).out)||byNr(a,b):(a,b)=>sinceFree(b)-sinceFree(a)||byNr(a,b),
@@ -2842,7 +2854,7 @@ function omAreaEdit(id){const a=OE.m.areas.find(x=>x.id===id);if(!a)return;const
 let omPend=null,omq='';
 function omAssign(pts,areaId){omPend={pts,areaId};omq='';omPick()}
 function omPick(){const used=new Set(OE.m.areas.map(a=>a.tid)),q=omq.trim().toLowerCase();
- const L=S.terrs.filter(t=>!q||`${t.nr} ${t.name}`.toLowerCase().includes(q)).sort((a,b)=>(used.has(a.id)?1:0)-(used.has(b.id)?1:0)||byNr(a,b));
+ const L=q?tSearch(S.terrs,q):S.terrs.slice().sort((a,b)=>(used.has(a.id)?1:0)-(used.has(b.id)?1:0)||byNr(a,b));
  sheet(`<h2>Welches Gebiet ist das?</h2><input id="omq" type="search" placeholder="Nummer oder Name" value="${esc(omq)}"><div class="gplist" id="omlist" style="margin-top:8px">${omPickList(L,used)}</div>${S.terrs.length?'':'<p class="muted">Noch keine Gebiete angelegt.</p>'}<div class="actions"><button data-act="om-noterr">Ohne Gebiet speichern</button></div>`)}
 const omPickList=(L,used)=>L.slice(0,200).map(t=>`<button class="item gpi" data-act="om-pick" data-id="${esc(t.id)}"><span class="nr">${esc(t.nr)}</span><span class="grow"><b>${esc(tname(t))}</b><small>${used.has(t.id)?'schon eingezeichnet':'noch nicht eingezeichnet'}</small></span></button>`).join('');
 function omSave(tid){const p=omPend;omPend=null;if(!p||!OE)return;closeSheet();
@@ -3429,7 +3441,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='vpq'){vpq=t.value;vpRefresh()}
  if(t.id==='gpq'){gpk.q=t.value;gpRefresh()}
  if(t.id==='sycfg'){const pc=syParseCfg(t.value);if(pc.db&&$('#sydb')&&!$('#sydb').value)$('#sydb').value=pc.db}
- if(t.id==='omq'){omq=t.value;const used=new Set(OE?OE.m.areas.map(a=>a.tid):[]),q=omq.trim().toLowerCase();$('#omlist').innerHTML=omPickList(S.terrs.filter(x=>!q||`${x.nr} ${x.name}`.toLowerCase().includes(q)).sort((a,b)=>(used.has(a.id)?1:0)-(used.has(b.id)?1:0)||byNr(a,b)),used)}
+ if(t.id==='omq'){omq=t.value;const used=new Set(OE?OE.m.areas.map(a=>a.tid):[]),q=omq.trim().toLowerCase();$('#omlist').innerHTML=omPickList(q?tSearch(S.terrs,q):S.terrs.slice().sort((a,b)=>(used.has(a.id)?1:0)-(used.has(b.id)?1:0)||byNr(a,b)),used)}
  if(t.id==='omname'){const m=omMap();if(m){m.name=t.value.trim()||'Übersichtskarte';save()}}
  if(t.id==='impfdnew')impFdNew=t.value;if(t.id==='impgrnew')impGrNew=t.value;
  if(t.dataset.look==='accent'){S.settings.look={...look(),accent:t.value};applyLook()}
