@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="verk";window.GV_VER="73"</script>
+<script>window.GV_APP="verk";window.GV_VER="75"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete</title>
@@ -242,6 +242,9 @@ button.mc{padding:0;text-align:left;font:inherit;min-height:0}
 #mapfull{position:fixed;inset:0;z-index:30;background:#111;display:flex;flex-direction:column;color:#fff}.mfbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}.mfbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}.mfbar button{min-height:40px;background:#fff2;color:#fff;border-color:#fff4}.mfx{width:44px;font-size:24px;padding:0}
 .mfbox{flex:1;overflow:auto;display:grid;place-items:center;-webkit-overflow-scrolling:touch}.mfbox img{max-width:100%;max-height:100%;object-fit:contain;display:block}#mapfull.big .mfbox{display:block}#mapfull.big .mfbox img{max-width:none;max-height:none;width:260%}.mfhint{margin:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);font-size:13px;opacity:.7;text-align:center}
 .gtabs button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:15px}
+.bkdue{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--brown);margin-bottom:12px}.bkdue .grow{display:flex;flex-direction:column;min-width:180px}.bkdue small{color:var(--mut)}.snaplist{display:grid;gap:6px;margin:6px 0}.snaplist .item{margin:0}
+.systat{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);margin:8px 0}.systat.ok{border-color:#2e9d5b}.systat.ok b{color:#2e9d5b}.systat.err{border-color:var(--mag)}.systat.err b{color:var(--mag)}.systat small{color:var(--mut)}
+.systeps{padding-left:20px;line-height:1.45}.systeps li{margin:6px 0}.syrules{background:var(--card);border-radius:10px;padding:10px;font-size:12px;overflow:auto;white-space:pre}
 .omtop{display:flex;gap:8px;align-items:center;margin:12px 0 0}.omtop select{flex:1}.omname{flex:1;font-size:17px}
 .omwrap{position:relative;line-height:0;border-radius:12px;overflow:hidden;background:var(--sea)}.omwrap img{width:100%;display:block}.omsvg{position:absolute;inset:0;width:100%;height:100%}.omar{cursor:pointer}.omar:hover polygon{fill-opacity:.7}
 .omlab{font-weight:800;fill:#fff;paint-order:stroke;stroke:#0009;stroke-width:3px;pointer-events:none;font-family:inherit}
@@ -1570,8 +1573,9 @@ const openDB=()=>new Promise(res=>{try{const r=indexedDB.open(DBNAME,1);r.onupgr
 const tx=(mode,fn)=>new Promise(res=>{try{const t=idb.transaction('kv',mode);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(undefined)}catch(e){res(undefined)}});
 const dbGet=async k=>idb?((await tx('readonly',s=>s.get(k)))??mem.get(k)):mem.get(k);
 const thInval=k=>{const m=/^img:(?!lib:)(.+)$/.exec(String(k));if(m){try{thMem.delete(m[1])}catch(e){}mem.delete('th:'+m[1]);if(idb)tx('readwrite',s=>s.delete('th:'+m[1]))}};
-const dbSet=(k,v)=>{thInval(k);if(!idb||!/^(img|th):/.test(String(k)))mem.set(k,v);return idb?tx('readwrite',s=>s.put(v,k)):Promise.resolve()};
-const dbPut=(k,v)=>(thInval(k),idb)?new Promise((res,rej)=>{try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onabort=t.onerror=()=>rej(t.error||new Error('idb'))}catch(e){rej(e)}}):(mem.set(k,v),Promise.resolve(true));
+let syQuiet=false;const syImgHook=k=>{if(!syQuiet&&typeof syImgDirty==='function'&&/^img:(?!lib:|__)/.test(String(k)))setTimeout(()=>syImgDirty(String(k).slice(4)),0)};
+const dbSet=(k,v)=>{thInval(k);syImgHook(k);if(!idb||!/^(img|th):/.test(String(k)))mem.set(k,v);return idb?tx('readwrite',s=>s.put(v,k)):Promise.resolve()};
+const dbPut=(k,v)=>(thInval(k),syImgHook(k),idb)?new Promise((res,rej)=>{try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onabort=t.onerror=()=>rej(t.error||new Error('idb'))}catch(e){rej(e)}}):(mem.set(k,v),Promise.resolve(true));
 const dbDel=k=>{thInval(k);mem.delete(k);return idb?tx('readwrite',s=>s.delete(k)):Promise.resolve()};
 const imgCache={};
 const imgLRU=[];const imgKeep=id=>{const i=imgLRU.indexOf(id);if(i>=0)imgLRU.splice(i,1);imgLRU.push(id);while(imgLRU.length>6){const o=imgLRU.shift();delete imgCache[o];delete compCache?.[o]}};
@@ -1590,12 +1594,12 @@ const normalize=s=>{const b=blank();s=s&&typeof s==='object'?s:{};b.settings={..
  b.mode=['aufseher','verk',''].includes(s.mode)?s.mode:'aufseher';b.gaOk=s.gaOk!==undefined?!!s.gaOk:b.mode==='aufseher';b.me={pid:String(s.me?.pid||''),name:String(s.me?.name||''),pin:/^[0-9a-f]{1,16}$/.test(s.me?.pin||'')?s.me.pin:'',lock:s.me?.lock===false?false:s.me?.lock===true?true:undefined};
  b.mine=(Array.isArray(s.mine)?s.mine:[]).map(m=>({id:String(m.id||uid()),nr:String(m.nr??''),name:String(m.name||''),size:String(m.size||''),homes:m.homes||'',note:String(m.note||''),img:!!m.img,out:String(m.out||''),back:String(m.back||''),from:String(m.from||''),cong:String(m.cong||''),k:String(m.k||''),days:+m.days||120,warn:Number.isFinite(+m.warn)&&m.warn!==''&&m.warn!=null?+m.warn:14,rows:normRows(m.rows),dr:normDr(m.dr),tc:m.tc&&typeof m.tc==='object'?m.tc:null,fh:String(m.fh||''),fdn:String(m.fdn||''),ih:String(m.ih||''),libk:m.libk?String(m.libk):undefined}));
  b.hiddenEv=(Array.isArray(s.hiddenEv)?s.hiddenEv:[]).map(String).slice(-2000);
- b.ovmaps=(Array.isArray(s.ovmaps)?s.ovmaps:[]).filter(m=>m&&m.id).map(m=>({id:String(m.id),name:String(m.name||'Übersichtskarte'),w:+m.w||1000,h:+m.h||700,areas:(Array.isArray(m.areas)?m.areas:[]).filter(a=>a&&Array.isArray(a.pts)&&a.pts.length>=3).map(a=>({id:String(a.id||uid()),tid:String(a.tid||''),pts:a.pts.map(q=>[+(+q[0]).toFixed(4),+(+q[1]).toFixed(4)])}))}));
+ b.ovmaps=(Array.isArray(s.ovmaps)?s.ovmaps:[]).filter(m=>m&&m.id).map(m=>({id:String(m.id),name:String(m.name||'Übersichtskarte'),w:+m.w||1000,h:+m.h||700,iv:+m.iv||0,areas:(Array.isArray(m.areas)?m.areas:[]).filter(a=>a&&Array.isArray(a.pts)&&a.pts.length>=3).map(a=>({id:String(a.id||uid()),tid:String(a.tid||''),pts:a.pts.map(q=>[+(+q[0]).toFixed(4),+(+q[1]).toFixed(4)])}))}));
  b.lib=(Array.isArray(s.lib)?s.lib:[]).filter(x=>x&&x.k).map(x=>({k:String(x.k),id:String(x.id||''),nr:String(x.nr||''),fd:String(x.fd||''),fh:String(x.fh||''),ih:String(x.ih||''),name:String(x.name||'')})).slice(0,5000);
  b.groups=(Array.isArray(s.groups)?s.groups:[]).map(g=>({id:String(g.id||uid()),name:String(g.name||'Gruppe'),area:String(g.area||'')}));
  b.folders=(Array.isArray(s.folders)?s.folders:[]).map(f=>({id:String(f.id||uid()),name:String(f.name||'Ordner')}));
  b.pubs=(Array.isArray(s.pubs)?s.pubs:[]).map(p=>({id:String(p.id||uid()),name:String(p.name||''),phone:String(p.phone||''),note:String(p.note||''),cat:CAT[p.cat]?p.cat:'v',gr:String(p.gr||''),sn:String(p.sn||'')}));
- b.terrs=(Array.isArray(s.terrs)?s.terrs:[]).map(t=>({id:String(t.id||uid()),nr:String(t.nr??''),name:String(t.name||''),size:String(t.size||''),homes:t.homes||'',note:String(t.note||''),img:!!t.img,fh:String(t.fh||''),pg:+t.pg||0,fd:String(t.fd||''),gr:String(t.gr||''),
+ b.terrs=(Array.isArray(s.terrs)?s.terrs:[]).map(t=>({id:String(t.id||uid()),nr:String(t.nr??''),name:String(t.name||''),size:String(t.size||''),homes:t.homes||'',note:String(t.note||''),img:!!t.img,fh:String(t.fh||''),pg:+t.pg||0,fd:String(t.fd||''),gr:String(t.gr||''),iv:+t.iv||0,
   rows:normRows(t.rows),dr:normDr(t.dr),
   log:(Array.isArray(t.log)?t.log:[]).map(l=>({pid:String(l.pid||''),out:String(l.out||''),back:String(l.back||''),k:String(l.k||'')}))}));return b};
 
@@ -1611,7 +1615,7 @@ function sample(){const s=blank();s.sample=true;s.mode='';s.gaOk=false;s.setting
  return s}
 
 let S=blank(),saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>dbSet('state',JSON.parse(JSON.stringify(S))),150)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{dbSet('state',JSON.parse(JSON.stringify(S)));snapMaybe();if(typeof syncDirty==='function')syncDirty()},150)};
 
 /* ---------- Helfer ---------- */
 const T=id=>S.terrs.find(t=>t.id===id),P=id=>S.pubs.find(p=>p.id===id);
@@ -1663,7 +1667,7 @@ function rStart(){const c={frei:0,aus:0,ueber:0};S.terrs.forEach(t=>c[stat(t)]++
 ${p.stats?`<div class="stats"><button class="stbtn" data-act="statgo" data-k="frei"><b>${c.frei}</b>frei</button><button class="stbtn" data-act="statgo" data-k="aus"><b>${c.aus+c.ueber}</b>ausgegeben</button><button class="stbtn ${c.ueber?'warn':''}" data-act="statgo" data-k="ueber"><b>${c.ueber}</b>überfällig</button></div>`:'<div style="height:14px"></div>'}
 <button class="scan" data-act="scan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M7 8h3v3H7zM14 8h3v3h-3zM7 13h3v3H7zM14 14h3"/></svg>QR-Code scannen</button>
 <div class="two"><button data-act="ausgabe">Ausgabe</button><button data-act="eingabe">Rückgabe</button></div></div></section>
-<section class="pad">${rb}${p.secs.filter(k=>!p.off.includes(k)).map(k=>sec[k]()).join('\n')}</section>`}
+<section class="pad">${bkBanner()}${rb}${p.secs.filter(k=>!p.off.includes(k)).map(k=>sec[k]()).join('\n')}</section>`}
 
 let gq='',gf='alle',gfd='',ggr='';
 function gebList(){let L=S.terrs.slice().sort(byNr);
@@ -1731,6 +1735,7 @@ const EINST=[
  {k:'apps',adm:1,l:'Apps & QR-Codes',ic:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>',d:()=>`Freischaltcode ${vCode()} · Apps per QR-Code verteilen`},
  {k:'drive',adm:1,l:'Google Drive',ic:'<path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="M8 3l8 17M16 3L6 20M2 13h20"/>',d:()=>S.settings.gcid?'Eingerichtet':'Optional – Karten direkt aus Google Drive laden'},
  {k:'app',l:'App & Sicherheit',ic:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/>',d:()=>(S.mode==='verk'?'Verkündiger-App':'Admin-App')+' · installieren · offline'+(S.mode!=='verk'&&S.gaOk?' · Admin-Code':'')},
+ {k:'sync',adm:1,l:'Live-Abgleich',ic:'<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',d:()=>SY.cfg?syStatTxt():'Mehrere Admin-Handys live abgleichen'},
  {k:'daten',l:'Daten & Backup',ic:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',d:()=>S.mode==='verk'?'Backup, alles löschen':'Excel, Backup, alles löschen'}];
 const einstSub=()=>(location.hash.match(/^#einstellungen-([a-z]+)$/)||[])[1]||'';
 function rEinst(){const s=S.settings,sub=einstSub(),E=EINST.filter(e=>!e.adm||S.mode!=='verk');
@@ -1773,8 +1778,14 @@ ${APP==='verk'?`<h2>App-Code</h2><div class="status">${S.me.pin?(S.me.lock!==fal
 
 <button class="primary" data-act="install">App installieren</button><p id="instHint" class="muted small"></p>
 `,
+  sync:()=>syncPage(),
   daten:()=>`<h2>Daten &amp; Backup</h2><p class="muted small">Alle Daten bleiben nur auf diesem Gerät. Mach regelmäßig ein Backup, besonders vor einem Handywechsel.</p>
-${S.mode==="verk"?"":`<h2>Excel</h2><p>Alle Gebiete, den Verlauf, die Verkündiger und die Adresslisten als Excel-Tabelle (.xlsx) – zum Ausdrucken, Auswerten oder Weitergeben.</p><button class="primary" data-act="excel">Als Excel-Datei exportieren</button><h2>Backup</h2>`}<p>Das Backup ist <b>eine ZIP-Datei mit allen Karten</b> und allen Daten. Damit kannst du alles auf einem neuen Handy wiederherstellen. Im Ordner „karten“ der ZIP-Datei liegen die Karten zusätzlich als Bilder.</p><p class="muted small">${bkAgo()} · ${[...S.terrs,...S.mine].filter(t=>t.img).length} Karten gespeichert</p><div class="actions"><button class="primary" data-act="export">Backup mit Karten speichern</button><label class="btn" style="margin:0">Backup laden<input type="file" id="imp" accept=".zip,.json,application/zip,application/json" hidden></label></div><details class="bkmore"><summary>Nur Daten ohne Karten kopieren</summary><p class="small muted">Kopiert nur die Tabellen (ohne Karten) als Text, z. B. für eine Notiz. Beim Laden bleiben die Karten auf diesem Gerät erhalten.</p><button data-act="copy-backup">Nur Daten kopieren</button></details>
+${S.mode==="verk"?"":`<h2>Excel</h2><p>Alle Gebiete, den Verlauf, die Verkündiger und die Adresslisten als Excel-Tabelle (.xlsx) – zum Ausdrucken, Auswerten oder Weitergeben.</p><button class="primary" data-act="excel">Als Excel-Datei exportieren</button><h2>Backup</h2>`}<p>Das Backup ist <b>eine ZIP-Datei mit allen Karten</b> und allen Daten. Damit kannst du alles auf einem neuen Handy wiederherstellen. Im Ordner „karten“ der ZIP-Datei liegen die Karten zusätzlich als Bilder.</p><p class="muted small">${bkAgo()} · ${[...S.terrs,...S.mine].filter(t=>t.img).length} Karten gespeichert</p><div class="actions"><button class="primary" data-act="export">Backup mit Karten speichern</button><label class="btn" style="margin:0">Backup laden<input type="file" id="imp" accept=".zip,.json,application/zip,application/json" hidden></label></div><h3 style="margin-top:18px">Automatisch</h3>
+<label>An Backup erinnern<select id="bkint">${[[0,'Nie'],[1,'Täglich'],[7,'Jede Woche'],[14,'Alle 2 Wochen'],[30,'Jeden Monat']].map(([v,l])=>`<option value="${v}" ${bkInt()===v?'selected':''}>${l}</option>`).join('')}</select></label>
+<p class="muted small">Ist ein Backup fällig, erscheint auf der Startseite ein Hinweis mit „Jetzt sichern“. Ganz ohne Tippen geht es nicht: Handys erlauben Apps nicht, im Hintergrund Dateien zu speichern.</p>
+<p><b>Wiederherstellungspunkte</b><br><span class="muted small">Die App speichert jeden Tag automatisch einen Stand der Daten auf diesem Gerät (die letzten ${SNAPN} Tage, ohne Karten). Damit kannst du z. B. versehentlich Gelöschtes zurückholen. Gegen Handy-Verlust hilft nur das Backup oben.</span></p>
+<div class="snaplist">${(S.settings.snaps||[]).length?(S.settings.snaps||[]).map(d=>`<div class="item"><span class="grow"><b>${fmt(d)}</b><small>${d===today()?'heute':Math.round((Date.parse(today())-Date.parse(d))/864e5)===1?'gestern':'vor '+Math.round((Date.parse(today())-Date.parse(d))/864e5)+' Tagen'}</small></span><button data-act="snap-restore" data-k="${d}">Zurückholen</button></div>`).join(''):'<p class="muted small">Noch keiner – der erste entsteht heute bei der nächsten Änderung.</p>'}</div>
+<details class="bkmore"><summary>Nur Daten ohne Karten kopieren</summary><p class="small muted">Kopiert nur die Tabellen (ohne Karten) als Text, z. B. für eine Notiz. Beim Laden bleiben die Karten auf diesem Gerät erhalten.</p><button data-act="copy-backup">Nur Daten kopieren</button></details>
 <h2>Alles zurücksetzen</h2><button class="danger" data-act="wipe">Alle Daten löschen</button>
 `};
  const cur=E.find(e=>e.k===sub);
@@ -2235,7 +2246,7 @@ function render(){const h=location.hash.slice(1)||'start';curT=null;let html,tab
 /* ---------- Bottom-Sheet & Dialoge ---------- */
 let pending=null;
 function sheet(html){$('#sheet .body').innerHTML=html;$('#sheet').hidden=false;document.body.classList.add('lock');const f=$('#sheet .body input:not([type=file]),#sheet .body select');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
-function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('lock');stopCam();pending=null;pendingImg=null;filmStop();if(ED&&ED.sel>=0){ED.sel=-1;edSched()}}
+function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('lock');stopCam();pending=null;pendingImg=null;filmStop();if(ED&&ED.sel>=0){ED.sel=-1;edSched()}if(typeof SY!=='undefined'&&SY.needRender){SY.needRender=false;setTimeout(render,0)}}
 function ask(msg,ok,fn){sheet(`<h2>Sicher?</h2><p>${esc(msg)}</p><div class="actions"><button class="primary" data-act="ok">${esc(ok)}</button><button data-act="close">Abbrechen</button></div>`);pending=fn}
 
 /* ---------- Ausgabe / Rückgabe ---------- */
@@ -2351,7 +2362,7 @@ async function getDet(){if(det!==undefined)return det;det=null;try{if('BarcodeDe
 function loadJsQR(){if(window.jsQR)return Promise.resolve(true);return new Promise(res=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=()=>res(!!window.jsQR);s.onerror=()=>res(false);document.head.append(s);setTimeout(()=>res(!!window.jsQR),6000)})}
 async function readQR(src,cv,both){const d=await getDet();if(d){try{const r=await d.detect(src);if(r[0])return r[0].rawValue}catch(e){}if(!window.jsQR)return null}
  if(!window.jsQR&&!(await loadJsQR()))return undefined;const x=cv.getContext('2d',{willReadFrequently:true});const r=jsQR(x.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:both?'attemptBoth':'dontInvert'});return r&&r.data}
-function found(txt){if(/^GVF:/.test(String(txt)))return filmFrame(txt);if(isPacket(txt)){receive(txt);return true}const m=/^GEBIET:(.+)$/i.exec(String(txt).trim());let raw=(m?m[1]:String(txt)).trim(),qid='';{const hi=raw.lastIndexOf('#');if(m&&hi>0){qid=raw.slice(hi+1);raw=raw.slice(0,hi)}}const nr=raw;
+function found(txt){if(/^GVSYNC1\|/.test(String(txt).trim())){syJoinCode(String(txt).trim());return true}if(/^GVF:/.test(String(txt)))return filmFrame(txt);if(isPacket(txt)){receive(txt);return true}const m=/^GEBIET:(.+)$/i.exec(String(txt).trim());let raw=(m?m[1]:String(txt)).trim(),qid='';{const hi=raw.lastIndexOf('#');if(m&&hi>0){qid=raw.slice(hi+1);raw=raw.slice(0,hi)}}const nr=raw;
  if(S.mode==='verk'){const mm=(qid&&S.mine.find(x=>x.id===qid))||S.mine.filter(x=>x.nr.toLowerCase()===nr.toLowerCase()).sort((a,b)=>!!a.back-!!b.back)[0];if(mm&&!mm.back){stopCam();closeSheet();const go=()=>mineActions(mm);if(location.hash==='#gebiet-'+mm.id)go();else{afterNav=go;location.hash='#gebiet-'+mm.id}return true}if(nr){stopCam();takeSheet(nr,qid);return true}toast('Scanne die Gebietskarte oder den Code, den dir dein Gruppenaufseher zeigt.');return false}const hits=qid&&T(qid)?[T(qid)]:S.terrs.filter(x=>x.nr.toLowerCase()===nr.toLowerCase());if(hits.length>1){stopCam();sheet(`<h2>Welches Gebiet ${esc(nr)}?</h2><p class="muted small">Die Nummer gibt es in mehreren Ordnern.</p>${hits.map(x=>`<button class="item" data-act="vorgang" data-id="${esc(x.id)}"><span class="nr">${esc(x.nr)}</span><span class="grow"><b>${esc(tname(x))}</b><small>${esc(fdName(x.fd)||'Ohne Ordner')}</small></span>${pill(x)}</button>`).join('')}`);return true}const t=hits[0];
  if(!t){toast(`Gebiet „${nr}“ nicht gefunden.`);return false}stopCam();vorgang(t.id);return true}
 async function scan(){film=null;sheet(`<h2>QR-Code scannen</h2>${inFrame?`<label class="btn primary camshot">${'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'}<b>QR-Code fotografieren</b><small>Kamera öffnet sich – Foto vom Code machen, fertig.</small><input id="qrfile" type="file" accept="image/*" capture="environment" hidden></label><p class="muted small">In der Claude-Vorschau gibt es keine Live-Kamera. In deiner installierten App scannt die Kamera direkt.</p>`:`<div class="cam"><video id="cv" playsinline muted></video><div class="frame"></div><p id="camMsg">Kamera wird gestartet …</p></div>
@@ -2447,6 +2458,16 @@ const bkMB=b=>b>=1048576?(b/1048576).toFixed(b>=104857600?0:1).replace('.',',')+
 function bkSheet(title){sheet(`<h2>${esc(title)}</h2><p id="bkprog" class="muted">Bitte warten …</p><div class="bkbar" aria-hidden="true"><i id="bkbar"></i></div><p class="muted small">Die App bitte offen lassen, bis es fertig ist.</p>`)}
 function bkProg(txt,i,n){const p=$('#bkprog');if(p)p.textContent=txt;const b=$('#bkbar');if(b)b.style.width=(n?Math.round(i/n*100):0)+'%'}
 let bkFile=null;
+/* ---------- Automatische Wiederherstellungspunkte (täglich, nur Daten) + Erinnerung ---------- */
+const SNAPN=7;
+async function snapMaybe(force){try{if(!S||S.sample)return;const d=today();if(!force&&S.settings.lastSnap===d)return;
+ await dbSet('snap:'+d,JSON.stringify(S));const L=[d,...(S.settings.snaps||[]).filter(x=>x!==d)].sort().reverse();
+ for(const old of L.slice(SNAPN))await dbDel('snap:'+old);S.settings.snaps=L.slice(0,SNAPN);S.settings.lastSnap=d;dbSet('state',JSON.parse(JSON.stringify(S)))}catch(e){}}
+const bkInt=()=>S.settings.bkInt===undefined?7:+S.settings.bkInt;
+const bkDue=()=>{if(S.mode==='verk'||S.sample||!bkInt())return 0;const l=S.settings.lastBk;const d=l?Math.round((Date.parse(today())-Date.parse(l))/864e5):999;return d>=bkInt()&&S.settings.bkSnooze!==today()?d:0};
+const bkBanner=()=>{const d=bkDue();return d?`<div class="bkdue"><span class="grow"><b>Backup fällig</b><small>${d>=999?'Noch kein Backup gemacht.':`Letztes Backup vor ${d} Tagen.`} Sichere es z. B. in iCloud Drive.</small></span><button class="primary" data-act="export">Jetzt sichern</button><button data-act="bk-snooze" aria-label="Morgen erinnern">Später</button></div>`:''};
+async function snapRestore(d){const txt=await dbGet('snap:'+d);if(!txt){toast('Dieser Wiederherstellungspunkt ist nicht mehr da.');return}let st;try{st=JSON.parse(txt)}catch(e){toast('Wiederherstellungspunkt ist beschädigt.');return}
+ bkRestore({app:'gebietsverwaltung',v:2,date:d,state:{...st,settings:{...st.settings,snaps:S.settings.snaps,lastSnap:S.settings.lastSnap,lastBk:S.settings.lastBk}}},new Map())}
 const bkAgo=()=>{const l=S.settings.lastBk;if(!l)return 'Noch kein Backup gemacht.';const d=Math.round((Date.parse(today())-Date.parse(l))/864e5);return `Letztes Backup: ${fmt(l)} (${d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'})`};
 async function bkMake(){bkSheet('Backup wird erstellt …');let r;
  try{r=await backupZip((i,n,fin)=>bkProg(fin?'Datei wird zusammengestellt …':`Karte ${i} von ${n} wird eingepackt …`,i,n))}catch(e){closeSheet();toast('Backup konnte nicht erstellt werden – zu wenig Speicher?');return}
@@ -2464,10 +2485,10 @@ async function importText(txt){let o;try{o=JSON.parse(txt)}catch(e){toast('Das i
 function bkRestore(o,imgs){
  if(!o||o.app!=='gebietsverwaltung'||!o.state){toast('Das ist kein Backup der Gebietsverwaltung.');return}
  const nT=(o.state.terrs||[]).length+(o.state.mine||[]).length;
- ask(`Backup vom ${fmt(o.date)} laden (${nT} Gebiete, ${imgs.size} Karten)? Die aktuellen Daten auf diesem Gerät werden ersetzt.`,'Backup laden',async()=>{
+ ask(`${imgs.size?'Backup':'Stand'} vom ${fmt(o.date)} laden (${nT} Gebiete${imgs.size?`, ${imgs.size} Karten`:''})? Die aktuellen Daten auf diesem Gerät werden ersetzt.`,'Backup laden',async()=>{
   bkSheet('Backup wird geladen …');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const oldIds=[...S.terrs,...S.mine].filter(t=>t.img).map(t=>t.id),oldLib=S.lib.map(e=>e.k);
-  const ns=normalize(o.state),h=S.settings.gaHash;if(h)ns.settings.gaHash=h;
+  const ns=normalize(o.state),h=S.settings.gaHash;if(h)ns.settings.gaHash=h;ns.gaOk=S.gaOk;ns.mode=S.mode;
   const got=new Set();let i=0,quota=false;
   for(const [k,fn] of imgs){bkProg(`Karte ${++i} von ${imgs.size} wird eingespielt …`,i,imgs.size);
    const u=await fn();if(typeof u!=='string'||!u.startsWith('data:image/'))continue;
@@ -2480,7 +2501,7 @@ function bkRestore(o,imgs){
   S=ns;save();applyTheme();render();
   const ohne=[...S.terrs,...S.mine].filter(t=>!t.img).length,mit=nT-ohne;
   if(quota)sheet(`<h2>Speicher ist voll</h2><p>Die Daten wurden geladen, aber nur <b>${got.size}</b> von ${imgs.size} Karten passten auf dieses Gerät.</p><p class="small">Tipp: Die App über den GitHub-Link installieren (dort ist mehr Platz) und das Backup dort laden.</p><div class="actions"><button class="primary" data-act="close">OK</button></div>`);
-  else{closeSheet();toast(`Backup geladen: ${nT} Gebiete, ${mit} mit Karte.`)}})}
+  else{closeSheet();toast(imgs.size?`Backup geladen: ${nT} Gebiete, ${mit} mit Karte.`:`Stand vom ${fmt(o.date)} geladen: ${nT} Gebiete.`)}})}
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function install(){const h=$('#instHint'),ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2847,6 +2868,140 @@ async function omAuto(u,nx,ny){const im=await new Promise(res=>{const i=new Imag
  const dp=(P,eps)=>{if(P.length<3)return P;let md=0,mi=0;const [ax,ay]=P[0],[bx,by]=P[P.length-1],L=Math.hypot(bx-ax,by-ay)||1;for(let i=1;i<P.length-1;i++){const d=Math.abs((by-ay)*P[i][0]-(bx-ax)*P[i][1]+bx*ay-by*ax)/L;if(d>md){md=d;mi=i}}return md>eps?[...dp(P.slice(0,mi+1),eps).slice(0,-1),...dp(P.slice(mi),eps)]:[P[0],P[P.length-1]]};
  const half=Math.floor(pts.length/2),S1=dp(pts.slice(0,half+1),1.6),S2=dp(pts.slice(half),1.6),poly=[...S1.slice(0,-1),...S2.slice(0,-1)];
  if(poly.length<3)return null;return poly.map(([a,b])=>[+(a/(W-1)).toFixed(4),+(b/(H-1)).toFixed(4)])}
+/* ---------- Live-Abgleich zwischen Admin-Handys: Firebase Realtime Database, Ende-zu-Ende verschlüsselt ---------- */
+const SY={cfg:null,key:null,tok:null,es:null,last:{},st:'aus',err:'',at:0,needRender:false,applying:false,up:[],down:[],busy:false,upDone:0,downDone:0,ret:null};
+const SY_COLS=['terrs','pubs','folders','groups','ovmaps'];
+const SY_DEV=new Set(['theme','look','lookV2','pers','lastBk','bkSnooze','lastSnap','snaps','bkInt','updSkip','packIh','packAt','gaHash','ga']);
+const syHash=x=>{let h=0x811c9dc5,g=0x01000193;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=Math.imul(g^c,0x5bd1e995)>>>0}return x.length.toString(36)+h.toString(36)+g.toString(36)};
+const b64e=u8=>{let r='';for(let i=0;i<u8.length;i+=0x8000)r+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(r)};
+const b64d=x=>{const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const syKey=sec=>crypto.subtle.importKey('raw',b64d(sec),'AES-GCM',false,['encrypt','decrypt']);
+async function syEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},SY.key,te.encode(JSON.stringify(obj)))),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
+async function syDec(c){const u=b64d(c),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},SY.key,u.subarray(12));return JSON.parse(td.decode(pt))}
+const syErrTxt=e=>{const m=String(e&&e.message||e);return /ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(m)?'In Firebase ist die anonyme Anmeldung nicht eingeschaltet (Schritt 2).':/API_KEY|API key/i.test(m)?'Der apiKey stimmt nicht.':/401|403|Permission/i.test(m)?'Zugriff verweigert – bitte die Regeln aus Schritt 4 prüfen.':/404/.test(m)?'Die Datenbank-Adresse stimmt nicht.':/Failed to fetch|NetworkError|Load failed/i.test(m)?'Keine Internetverbindung.':m.slice(0,120)};
+async function syToken(){const c=SY.cfg;if(SY.tok&&SY.tok.exp>Date.now()+120000)return SY.tok.id;
+ if(SY.tok&&SY.tok.refresh){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(c.api),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(SY.tok.refresh)});
+  if(r.ok){const j=await r.json();SY.tok={id:j.id_token,refresh:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000};dbSet('sync:tok',SY.tok);return SY.tok.id}}
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(c.api),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})}),j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error&&j.error.message||('HTTP '+r.status));SY.tok={id:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};dbSet('sync:tok',SY.tok);return SY.tok.id}
+const syURL=(path,tok)=>`${SY.cfg.db.replace(/\/+$/,'')}/spaces/${SY.cfg.sid}/${path}.json?auth=${encodeURIComponent(tok)}`;
+async function syFetch(path,opt){const tok=await syToken(),r=await fetch(syURL(path,tok),opt);if(!r.ok)throw new Error('HTTP '+r.status);return r}
+function syStat(st,err){SY.st=st;if(err!==undefined)SY.err=err;if(st==='ok')SY.at=Date.now();const e=$('#systat');if(e)e.outerHTML=syStatHTML()}
+const syStatTxt=()=>({ok:'Verbunden',sync:'Verbindet …',off:'Offline – gleicht später ab',err:'Problem',aus:'Aus'})[SY.st]||SY.st;
+const syStatHTML=()=>`<div id="systat" class="systat ${SY.st}"><b>${syStatTxt()}</b>${SY.err&&SY.st==='err'?`<small>${esc(SY.err)}</small>`:''}${SY.at?`<small>Zuletzt abgeglichen: ${new Date(SY.at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</small>`:''}${SY.up.length||SY.down.length?`<small>Karten: ${SY.up.length?`${SY.up.length} werden hochgeladen`:''}${SY.up.length&&SY.down.length?' · ':''}${SY.down.length?`${SY.down.length} werden geladen`:''}</small>`:''}</div>`;
+function syRecords(){const R={};for(const c of SY_COLS)for(const x of (S[c]||[]))R[c+'/'+x.id]=x;const st={};for(const [k,v] of Object.entries(S.settings))if(!SY_DEV.has(k))st[k]=v;R['meta/settings']=st;R['meta/hidden']={l:S.hiddenEv};return R}
+let syT=null;
+function syncDirty(){if(!SY.cfg||SY.applying)return;clearTimeout(syT);syT=setTimeout(syPush,1200)}
+async function syPush(){if(!SY.cfg||!SY.key)return;if(!navigator.onLine){syStat('off');return}
+ const R=syRecords(),body={},prev={},now=Date.now(),gone=[];
+ for(const [k,v] of Object.entries(R)){const h=syHash(JSON.stringify(v));if(SY.last[k]!==h){prev[k]=SY.last[k];body[k]={u:now,by:SY.cfg.dev,c:await syEnc(v)};SY.last[k]=h}}
+ for(const k of Object.keys(SY.last))if(!(k in R)&&SY.last[k]!=='x'&&!k.startsWith('meta/')){prev[k]=SY.last[k];body[k]={u:now,by:SY.cfg.dev,x:1};SY.last[k]='x';if(k.startsWith('terrs/'))gone.push(k.slice(6));if(k.startsWith('ovmaps/'))gone.push('ov:'+k.slice(7))}
+ if(!Object.keys(body).length)return;syStat('sync');
+ try{await syFetch('d',{method:'PATCH',body:JSON.stringify(body)});for(const g of gone)syFetch('img/'+g,{method:'DELETE'}).catch(()=>{});dbSet('sync:last',SY.last);syStat('ok','')}
+ catch(e){for(const k of Object.keys(prev)){if(prev[k]===undefined)delete SY.last[k];else SY.last[k]=prev[k]}syStat(navigator.onLine?'err':'off',syErrTxt(e));clearTimeout(SY.ret);SY.ret=setTimeout(syPush,30000)}}
+function syFlatten(path,data,out){const p=path.replace(/^\/+|\/+$/g,'');if(data&&typeof data==='object'&&('c' in data||'x' in data)&&'u' in data){out[p]=data;return}
+ if(data&&typeof data==='object')for(const [k,v] of Object.entries(data))syFlatten(p?p+'/'+k:k,v,out)}
+async function syIn(msg){if(!msg||!SY.key)return;const ent={};syFlatten(msg.path||'/',msg.data,ent);await syApply(ent)}
+async function syApply(ent){const applied=[];
+ for(const [k,rec] of Object.entries(ent)){const parts=k.split('/');if(parts.length!==2)continue;const [col,id]=parts;
+  if(rec.x){if(SY_COLS.includes(col)){const i=S[col].findIndex(x=>x.id===id);if(i>=0){S[col].splice(i,1);applied.push(k);if(col==='terrs')dbDel('img:'+id);if(col==='ovmaps')dbDel('img:ov:'+id)}}SY.last[k]='x';continue}
+  if(rec.by===SY.cfg.dev&&SY.last[k])continue;
+  let v;try{v=await syDec(rec.c)}catch(e){SY.err='Ein Eintrag konnte nicht entschlüsselt werden (falscher Sync-Code?).';continue}
+  if(SY.last[k]===syHash(JSON.stringify(v)))continue;
+  if(col==='meta'){if(id==='settings'){const keep={};for(const kk of SY_DEV)if(kk in S.settings)keep[kk]=S.settings[kk];S.settings={...v,...keep};applied.push(k)}else if(id==='hidden'){S.hiddenEv=Array.isArray(v.l)?v.l:[];applied.push(k)}continue}
+  if(!SY_COLS.includes(col))continue;const i=S[col].findIndex(x=>x.id===id),old=i>=0?S[col][i]:null;
+  if((col==='terrs'||col==='ovmaps')&&(v.img||col==='ovmaps')&&v.iv&&(!old||old.iv!==v.iv))syImgWant(col==='terrs'?id:'ov:'+id);
+  if(col==='terrs'&&old&&old.img&&!v.img)dbDel('img:'+id);
+  if(i>=0)S[col][i]=v;else S[col].push(v);applied.push(k)}
+ if(!applied.length){syStat('ok');return}
+ SY.applying=true;S=normalize(JSON.parse(JSON.stringify(S)));const R=syRecords();for(const k of applied)if(R[k])SY.last[k]=syHash(JSON.stringify(R[k]));
+ await dbSet('state',JSON.parse(JSON.stringify(S)));dbSet('sync:last',SY.last);SY.applying=false;syStat('ok','');
+ const busy=!$('#sheet').hidden||$('#omed')||$('#mapfull')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||typeof ED!=='undefined'&&ED;
+ if(busy)SY.needRender=true;else render()}
+function syStop(){if(SY.es){SY.es.close();SY.es=null}}
+async function syListen(){syStop();if(!SY.cfg)return;if(!navigator.onLine){syStat('off');return}
+ try{const tok=await syToken(),es=new EventSource(syURL('d',tok));SY.es=es;
+  es.addEventListener('put',e=>{try{syIn(JSON.parse(e.data))}catch(x){}});es.addEventListener('patch',e=>{try{syIn(JSON.parse(e.data))}catch(x){}});
+  es.addEventListener('auth_revoked',()=>{if(SY.tok)SY.tok.exp=0;setTimeout(syListen,500)});es.addEventListener('cancel',()=>{syStat('err','Zugriff verweigert – bitte die Regeln aus Schritt 4 prüfen.');syStop()});
+  es.onopen=()=>{syStat('ok','');syPush();syImgWork()};es.onerror=()=>{if(es.readyState===2){syStat(navigator.onLine?'err':'off',navigator.onLine?'Verbindung unterbrochen':'');setTimeout(syListen,15000)}else syStat(navigator.onLine?'sync':'off')}}
+ catch(e){syStat(navigator.onLine?'err':'off',syErrTxt(e));setTimeout(syListen,60000)}}
+/* Karten-Bilder: getrennt geladen, damit die Live-Verbindung klein bleibt */
+function syImgDirty(k){if(!SY.cfg)return;if(k.startsWith('ov:')){const m=S.ovmaps.find(x=>x.id===k.slice(3));if(m){m.iv=Date.now();save()}}else{const t=T(k);if(!t)return;t.iv=Date.now();save()}
+ if(!SY.up.includes(k))SY.up.push(k);syImgWork()}
+function syImgWant(k){if(!SY.down.includes(k))SY.down.push(k);syImgWork()}
+async function syImgWork(){if(SY.busy||!SY.cfg||!navigator.onLine)return;SY.busy=true;
+ try{while(SY.up.length||SY.down.length){
+  if(SY.up.length){const k=SY.up[0];const u=await dbGet('img:'+k);if(typeof u==='string'&&u.startsWith('data:'))await syFetch('img/'+k,{method:'PUT',body:JSON.stringify({u:Date.now(),c:await syEnc(u)})});SY.up.shift();SY.upDone++}
+  else{const k=SY.down[0];const r=await syFetch('img/'+k,{method:'GET'});const j=await r.json();
+   if(j&&j.c){const u=await syDec(j.c);syQuiet=true;try{await dbPut('img:'+k,u)}finally{syQuiet=false}delete imgCache[k];if(typeof compCache!=='undefined')delete compCache[k];thMem.delete&&thMem.delete(k);
+    if(!k.startsWith('ov:')){const t=T(k);if(t&&!t.img){t.img=true;SY.applying=true;await dbSet('state',JSON.parse(JSON.stringify(S)));SY.applying=false;const R=syRecords();SY.last['terrs/'+k]=syHash(JSON.stringify(R['terrs/'+k]))}}
+    SY.down.shift();SY.downDone++;if($('#sheet').hidden&&!$('#omed'))SY.needRender=true}
+   else{SY.down.push(SY.down.shift());if(SY.down.length===1)break}}
+  const e=$('#systat');if(e)e.outerHTML=syStatHTML()}}
+ catch(e){syStat(navigator.onLine?'err':'off',syErrTxt(e));setTimeout(syImgWork,30000)}
+ finally{SY.busy=false;if(SY.needRender&&$('#sheet').hidden&&!$('#omed')){SY.needRender=false;render()}}}
+/* Einrichten, Verbinden, Beenden */
+async function syInit(){try{const c=await dbGet('sync:cfg');if(!c||APP==='verk'||S.mode==='verk')return;SY.cfg=c;SY.key=await syKey(c.sec);SY.tok=await dbGet('sync:tok')||null;SY.last=await dbGet('sync:last')||{};syListen()}catch(e){}}
+addEventListener('online',()=>{if(SY.cfg){syListen();syImgWork()}});addEventListener('offline',()=>{if(SY.cfg)syStat('off')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.cfg&&(!SY.es||SY.es.readyState===2))syListen()});
+const syCode=()=>'GVSYNC1|'+btoa(JSON.stringify({db:SY.cfg.db,api:SY.cfg.api,sid:SY.cfg.sid,sec:SY.cfg.sec})).replace(/=+$/,'');
+function syParseCfg(txt){const t=String(txt||''),api=(/apiKey["']?\s*[:=]\s*["']([^"']+)["']/.exec(t)||/\b(AIza[0-9A-Za-z_\-]{30,})\b/.exec(t)||[])[1]||'',db=(/(https:\/\/[a-z0-9.\-]+\.(?:firebasedatabase\.app|firebaseio\.com))/i.exec(t)||[])[1]||'';return {api,db}}
+async function sySetup(){const pc=syParseCfg($('#sycfg').value),db=($('#sydb').value.trim()||pc.db).replace(/\/+$/,''),api=pc.api||$('#sycfg').value.trim();
+ if(!/^AIza/.test(api)){toast('Bitte den firebaseConfig-Text (mit apiKey) einfügen.');return}if(!/^https:\/\/.+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(db)){toast('Bitte die Datenbank-Adresse aus Schritt 3 eintragen.');return}
+ const sec=b64e(crypto.getRandomValues(new Uint8Array(32))),sid=b64e(crypto.getRandomValues(new Uint8Array(18))).replace(/[+/=]/g,c=>({'+':'-','/':'_','=':''}[c]));
+ SY.cfg={db,api,sid,sec,dev:uid()+uid()};SY.key=await syKey(sec);SY.tok=null;SY.last={};
+ toast('Verbindung wird getestet …');try{await syFetch('d',{method:'PATCH',body:JSON.stringify({'meta/hello':{u:Date.now(),by:SY.cfg.dev,c:await syEnc({ok:1})}})})}catch(e){const m=syErrTxt(e);SY.cfg=null;SY.key=null;sheet(`<h2>Das hat noch nicht geklappt</h2><p>${esc(m)}</p><div class="actions"><button class="primary" data-act="close">OK</button></div>`);return}
+ await dbSet('sync:cfg',SY.cfg);await syPush();for(const t of S.terrs)if(t.img&&!SY.up.includes(t.id))SY.up.push(t.id);for(const m of S.ovmaps)SY.up.push('ov:'+m.id);syListen();syImgWork();render();syShowCode()}
+function syShowCode(){if(!SY.cfg)return;const c=syCode();sheet(`<h2>Sync-Code</h2><p>Auf dem anderen <b>Admin-Handy</b>: Einstellungen → Live-Abgleich → <b>„Mit Sync-Code verbinden“</b> und diesen Code scannen.</p><div class="qrc big">${qrSvgText(c,'M')}</div>
+<p class="muted small">Der Code ist der Schlüssel zu euren Daten. Nur an Admins geben – nicht an Verkündiger.</p><div class="actions"><button data-act="sy-copy">Code kopieren</button><button class="primary" data-act="close">Fertig</button></div>`)}
+function syJoinCode(txt){if(APP==='verk'||S.mode==='verk'){toast('Der Live-Abgleich ist nur für die Admin-App.');return}
+ let o;try{o=JSON.parse(atob(String(txt).trim().replace(/^GVSYNC1\|/,'')))}catch(e){toast('Das ist kein gültiger Sync-Code.');return}
+ if(!o||!o.db||!o.api||!o.sid||!o.sec){toast('Das ist kein gültiger Sync-Code.');return}
+ ask('Mit dem anderen Admin-Handy verbinden? Die Daten auf diesem Handy werden durch die gemeinsamen Daten ersetzt (vorher wird ein Wiederherstellungspunkt gespeichert).','Verbinden',async()=>{
+  await snapMaybe(true);syStop();SY.cfg={db:o.db,api:o.api,sid:o.sid,sec:o.sec,dev:uid()+uid()};SY.key=await syKey(o.sec);SY.tok=null;SY.last={};
+  sheet(`<h2>Verbinde …</h2><p id="bkprog" class="muted">Daten werden geladen …</p>`);
+  try{const r=await syFetch('d',{method:'GET'}),all=await r.json()||{};const ent={};syFlatten('/',all,ent);
+   const keepSet={};for(const kk of SY_DEV)if(kk in S.settings)keepSet[kk]=S.settings[kk];
+   const ns={...S,terrs:[],pubs:[],folders:[],groups:[],ovmaps:[],hiddenEv:[],sample:false};
+   for(const [k,rec] of Object.entries(ent)){const [col,id]=k.split('/');if(rec.x||!rec.c)continue;let v;try{v=await syDec(rec.c)}catch(e){continue}
+    if(col==='meta'&&id==='settings')ns.settings={...v,...keepSet};else if(col==='meta'&&id==='hidden')ns.hiddenEv=v.l||[];else if(SY_COLS.includes(col))ns[col].push(v)}
+   for(const t of S.terrs)if(t.img)dbDel('img:'+t.id);
+   SY.applying=true;S=normalize(ns);const imgs=[];S.terrs.forEach(t=>{if(t.img){imgs.push(t.id);t.img=false}});S.ovmaps.forEach(m=>imgs.push('ov:'+m.id));
+   const R=syRecords();for(const k of Object.keys(R))if(ent[k])SY.last[k]=syHash(JSON.stringify(R[k]));
+   for(const t of S.terrs)if(imgs.includes(t.id))t.img=true;
+   await dbSet('state',JSON.parse(JSON.stringify(S)));SY.applying=false;await dbSet('sync:cfg',SY.cfg);dbSet('sync:last',SY.last);
+   SY.down=imgs.slice();closeSheet();render();syListen();syImgWork();toast(`Verbunden: ${S.terrs.length} Gebiete. Karten werden geladen …`)}
+  catch(e){SY.cfg=null;SY.key=null;SY.applying=false;sheet(`<h2>Verbinden fehlgeschlagen</h2><p>${esc(syErrTxt(e))}</p><div class="actions"><button class="primary" data-act="close">OK</button></div>`)}})}
+function syJoinSheet(){sheet(`<h2>Mit Sync-Code verbinden</h2><p>Auf dem ersten Admin-Handy: Einstellungen → Live-Abgleich → <b>Sync-Code zeigen</b>. Dann hier scannen.</p><div class="actions" style="flex-direction:column;align-items:stretch"><button class="primary" data-act="scan">Sync-Code scannen</button></div><label>Oder Code einfügen<textarea id="syjoin" rows="3" placeholder="GVSYNC1|…"></textarea></label><div class="actions"><button data-act="sy-joinpaste">Verbinden</button><button data-act="close">Abbrechen</button></div>`)}
+function syOff(){ask('Live-Abgleich auf diesem Handy beenden? Die Daten bleiben auf dem Handy, werden aber nicht mehr abgeglichen.','Beenden',async()=>{syStop();SY.cfg=null;SY.key=null;SY.last={};SY.up=[];SY.down=[];SY.st='aus';await dbDel('sync:cfg');await dbDel('sync:last');await dbDel('sync:tok');render()})}
+const SY_RULES=`{
+  "rules": {
+    "spaces": {
+      "$sid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}`;
+function syncPage(){
+ if(SY.cfg)return `${syStatHTML()}<p class="muted small">Alle Admin-Handys mit diesem Sync-Code sehen Gebiete, Verkündiger, Ausgaben, Rückgaben und Karten sofort. Ohne Internet arbeitest du normal weiter – abgeglichen wird, sobald wieder Netz da ist. Die Daten werden auf dem Handy verschlüsselt; bei Google liegt nur unlesbarer Zeichensalat.</p>
+<div class="actions" style="flex-direction:column;align-items:stretch"><button class="primary" data-act="sy-code">Sync-Code zeigen (weiteres Admin-Handy)</button><button data-act="sy-now">Jetzt abgleichen</button><button class="danger" data-act="sy-off">Abgleich auf diesem Handy beenden</button></div>
+<p class="muted small">Nicht abgeglichen werden: Aussehen, Startseite, Admin-Code und Backup-Erinnerung – die bleiben pro Handy.</p>`;
+ return `<p>Mehrere <b>Admin-Handys</b> arbeiten mit denselben Daten: Gibt einer ein Gebiet aus, sehen es die anderen sofort. Dafür braucht ihr einen kostenlosen Online-Speicher bei Google Firebase. Die Daten werden vorher auf dem Handy verschlüsselt.</p>
+<div class="actions" style="flex-direction:column;align-items:stretch"><button data-act="sy-join">Mit Sync-Code verbinden (zweites Handy)</button></div>
+<h3>Erstes Handy einrichten</h3>
+<details class="help" open><summary>Anleitung Firebase (einmalig, ca. 10 Minuten)</summary><ol class="small systeps">
+<li>Am Computer <b>console.firebase.google.com</b> öffnen, mit deinem Google-Konto anmelden → <b>Projekt hinzufügen</b> → Name z. B. „gebiete-ruesselsheim“ → Google Analytics <b>aus</b> → Projekt erstellen.</li>
+<li>Links im Menü <b>Security (Sicherheit) → Authentication → Jetzt starten</b> → Reiter „Sign-in method“ → <b>Anonym</b> → aktivieren → Speichern.</li>
+<li>Links im Menü <b>Databases &amp; Storage (Datenbanken) → Realtime Database → Datenbank erstellen</b> → Standort <b>Belgien (europe-west1)</b> → „Im gesperrten Modus starten“ (Locked mode). Oben steht dann die Adresse, z. B. https://gebiete-…-default-rtdb.europe-west1.firebasedatabase.app – die brauchst du gleich.</li>
+<li>Dort Reiter <b>Regeln</b>: alles löschen, den Text unten einfügen → <b>Veröffentlichen</b>.</li>
+<li>Zahnrad oben links → <b>Projekteinstellungen</b> → unten „Meine Apps“ → Symbol <b>&lt;/&gt;</b> (Web) → Name „Gebietsverwaltung“ → App registrieren. Den angezeigten Text <b>const firebaseConfig = {…}</b> kopieren und unten einfügen.</li></ol>
+<pre class="syrules">${esc(SY_RULES)}</pre><button data-act="sy-rules">Regeln kopieren</button></details>
+<label>firebaseConfig (aus Schritt 5)<textarea id="sycfg" rows="4" placeholder="const firebaseConfig = { apiKey: &quot;AIza…&quot;, … }"></textarea></label>
+<label>Datenbank-Adresse (aus Schritt 3)<input id="sydb" placeholder="https://…firebasedatabase.app" inputmode="url"></label>
+<div class="actions"><button class="primary" data-act="sy-setup">Einrichten und hochladen</button></div>
+<p class="muted small">Kosten: Für eine Versammlung reicht der kostenlose Tarif von Firebase. Deine Google-Anmeldung machst du selbst – die App bekommt kein Passwort.</p>`}
 function loadThumbs(){const ims=$$('img[data-thumb]');if(!ims.length)return;const go=im=>getThumb(im.dataset.thumb).then(u=>{if(u)im.src=u});
  if(!('IntersectionObserver' in window)){ims.forEach(go);return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);go(e.target)}}),{rootMargin:'300px'});ims.forEach(i=>io.observe(i))}
 
@@ -3260,7 +3415,9 @@ ${S.settings.gcid?`<button class="btn" data-act="gd-open" style="width:100%;marg
   'v-update':()=>{const m=M(id);sendSheet(`Zwischenstand · Gebiet ${m.nr}`,'Dein Gruppenaufseher sieht dann, was schon erledigt ist. Das Gebiet bleibt bei dir.',retPacket(m,'u'),`Stand-Gebiet-${m.nr}.json`)},
   'v-del':()=>{const m=M(id);ask(`Gebiet ${m.nr} aus deiner Liste entfernen?`,'Entfernen',async()=>{S.mine=S.mine.filter(x=>x!==m);await dbDel('img:'+m.id);save();location.hash='#start'})},
   install,
-  export:()=>bkMake(),
+  'sy-setup':sySetup,'sy-code':syShowCode,'sy-join':syJoinSheet,'sy-joinpaste':()=>{const v=$('#syjoin').value.trim();if(v)syJoinCode(v)},'sy-off':syOff,'sy-now':()=>{syListen();syPush();syImgWork();toast('Wird abgeglichen …')},
+  'sy-copy':async()=>{try{await navigator.clipboard.writeText(syCode());toast('Sync-Code kopiert.')}catch(e){toast('Kopieren ging nicht.')}},'sy-rules':async()=>{try{await navigator.clipboard.writeText(SY_RULES);toast('Regeln kopiert.')}catch(e){toast('Kopieren ging nicht.')}},
+  export:()=>bkMake(),'bk-snooze':()=>{S.settings.bkSnooze=today();save();render()},'snap-restore':()=>snapRestore(b.dataset.k),
   'bk-save':async()=>{if(!bkFile)return;const f=bkFile;closeSheet();await outFile(f,'Backup');render()},
   'copy-backup':async()=>{try{await navigator.clipboard.writeText(backupText());toast('Daten kopiert (ohne Karten). Füge sie z. B. in eine Notiz ein.')}catch(x){toast('Kopieren wurde blockiert.')}},
   wipe:()=>ask('Wirklich ALLE Daten auf diesem Gerät löschen (Gebiete, Verkündiger, Verlauf, eigene Gebiete)?','Alles löschen',async()=>{for(const t of [...S.terrs,...S.mine])await dbDel('img:'+t.id);const h=S.settings.gaHash;S=blank();if(h)S.settings.gaHash=h;S.mode='';save();toast('Alle Daten gelöscht.');location.hash='#start';render()}),
@@ -3271,6 +3428,7 @@ document.addEventListener('click',e=>{if(e.target.id==='zi')$('#zw').classList.t
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='vpq'){vpq=t.value;vpRefresh()}
  if(t.id==='gpq'){gpk.q=t.value;gpRefresh()}
+ if(t.id==='sycfg'){const pc=syParseCfg(t.value);if(pc.db&&$('#sydb')&&!$('#sydb').value)$('#sydb').value=pc.db}
  if(t.id==='omq'){omq=t.value;const used=new Set(OE?OE.m.areas.map(a=>a.tid):[]),q=omq.trim().toLowerCase();$('#omlist').innerHTML=omPickList(S.terrs.filter(x=>!q||`${x.nr} ${x.name}`.toLowerCase().includes(q)).sort((a,b)=>(used.has(a.id)?1:0)-(used.has(b.id)?1:0)||byNr(a,b)),used)}
  if(t.id==='omname'){const m=omMap();if(m){m.name=t.value.trim()||'Übersichtskarte';save()}}
  if(t.id==='impfdnew')impFdNew=t.value;if(t.id==='impgrnew')impGrNew=t.value;
@@ -3282,6 +3440,8 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='vt')vorgang(t.value,vmode,vpre,vwish);
  if(t.id==='omsel'){omId=t.value;render()}
+ if(t.id==='bkint'){S.settings.bkInt=+t.value;save()}
+ if(t.id==='sycfg'){const pc=syParseCfg(t.value);if(pc.db&&$('#sydb')&&!$('#sydb').value)$('#sydb').value=pc.db}
  if(t.id==='omfile'&&t.files[0]){const f=t.files[0];t.value='';closeSheet();omImport(f)}
  if(t.id==='gpsort'||t.id==='gpfd'||t.id==='gpgr'){gpk[{gpsort:'sort',gpfd:'fd',gpgr:'gr'}[t.id]]=t.value;gpRefresh()}
  if(t.id==='vk'){const l=$('#vkxl');if(l)l.style.display=t.value==='+'?'':'none';if(t.value==='+')$('#vkx')?.focus()}
@@ -3317,7 +3477,7 @@ addEventListener('hashchange',()=>{closeSheet();render();scrollTo(0,0);if(afterN
 (async()=>{await openDB();let st=await dbGet('state');if(!st&&APP==='verk')st=await migrateOld();S=st?normalize(st):sample();
  if(!S.settings.lookV2){S.settings.lookV2=1;const L=S.settings.look;if(!L||!L.preset||(L.preset==='petrol'&&!L.accent))S.settings.look={...(L||{}),preset:'profi'}}
  if(APP==='admin'&&S.mode==='verk')S.mode='';vLocked=vNeedLock();if(APP==='verk'&&S.mode==='aufseher')S.mode=S.me.name?'verk':'';
- if(!st)save();applyTheme();applyPers();render()})();
+ if(!st)save();applyTheme();applyPers();render();setTimeout(()=>snapMaybe(),3000);syInit()})();
 if(!inFrame&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
