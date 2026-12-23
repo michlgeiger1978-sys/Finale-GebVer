@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="verk";window.GV_VER="76"</script>
+<script>window.GV_APP="verk";window.GV_VER="77"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete</title>
@@ -1589,7 +1589,7 @@ const CAT={v:'Verkündiger',h:'Hilfspionier',p:'Pionier'};
 const KINDS=()=>[...new Set(['Einladung Kongress','Gedächtnismahl',...(Array.isArray(S.settings.kinds)?S.settings.kinds:[])])];
 const blank=()=>({v:1,mode:'aufseher',me:{pid:'',name:''},settings:{name:'',ga:'',days:120,theme:'auto'},pubs:[],terrs:[],mine:[],folders:[],groups:[],hiddenEv:[],lib:[],ovmaps:[],sample:false,gaOk:false});
 const pnum=v=>typeof v==='number'&&Number.isFinite(v)?Math.round(Math.min(1,Math.max(0,v))*1e4)/1e4:null;
-const normRows=a=>(Array.isArray(a)?a:[]).map(r=>{const o={s:String(r.s||''),n:String(r.n||''),name:String(r.name||''),note:String(r.note||''),x1:String(r.x1||''),x2:String(r.x2||''),st:String(r.st||'offen'),px:pnum(r.px),py:pnum(r.py),ty:['haus','mfh','gesch'].includes(r.ty)?r.ty:''};if(o.px==null||o.py==null)o.px=o.py=null;return o});
+const normRows=a=>(Array.isArray(a)?a:[]).map(r=>{const o={s:String(r.s||''),n:String(r.n||''),name:String(r.name||''),note:String(r.note||''),x1:String(r.x1||''),x2:String(r.x2||''),st:String(r.st||'offen'),px:pnum(r.px),py:pnum(r.py),ty:['haus','mfh','gesch'].includes(r.ty)?r.ty:'',sd:/^\d{4}-\d\d-\d\d$/.test(String(r.sd||''))?String(r.sd):''};if(o.px==null||o.py==null)o.px=o.py=null;return o});
 const normalize=s=>{const b=blank();s=s&&typeof s==='object'?s:{};b.settings={...b.settings,...(s.settings||{})};b.sample=!!s.sample;
  b.mode=['aufseher','verk',''].includes(s.mode)?s.mode:'aufseher';b.gaOk=s.gaOk!==undefined?!!s.gaOk:b.mode==='aufseher';b.me={pid:String(s.me?.pid||''),name:String(s.me?.name||''),pin:/^[0-9a-f]{1,16}$/.test(s.me?.pin||'')?s.me.pin:'',lock:s.me?.lock===false?false:s.me?.lock===true?true:undefined};
  b.mine=(Array.isArray(s.mine)?s.mine:[]).map(m=>({id:String(m.id||uid()),nr:String(m.nr??''),name:String(m.name||''),size:String(m.size||''),homes:m.homes||'',note:String(m.note||''),img:!!m.img,out:String(m.out||''),back:String(m.back||''),from:String(m.from||''),cong:String(m.cong||''),k:String(m.k||''),days:+m.days||120,warn:Number.isFinite(+m.warn)&&m.warn!==''&&m.warn!=null?+m.warn:14,rows:normRows(m.rows),dr:normDr(m.dr),tc:m.tc&&typeof m.tc==='object'?m.tc:null,fh:String(m.fh||''),fdn:String(m.fdn||''),ih:String(m.ih||''),libk:m.libk?String(m.libk):undefined}));
@@ -1877,12 +1877,23 @@ const nP=p=>[r4(+p[0]),r4(+p[1])];
 function normDr(d){d=d&&typeof d==='object'?d:{};return {bc:okC(d.bc||'#e0157a'),
  b:(Array.isArray(d.b)?d.b:[]).filter(okP).map(nP).slice(0,400),
  s:(Array.isArray(d.s)?d.s:[]).filter(x=>x&&Array.isArray(x.p)).map(x=>({c:okC(x.c),w:Math.min(.03,Math.max(.001,+x.w||.005)),a:x.a?1:0,p:x.p.filter(okP).map(nP).slice(0,3000)})).filter(x=>x.p.length).slice(0,400),
- tx:(Array.isArray(d.tx)?d.tx:[]).filter(x=>x&&Number.isFinite(+x.x)&&Number.isFinite(+x.y)&&x.s).map(x=>({x:r4(+x.x),y:r4(+x.y),s:String(x.s).slice(0,80),c:okC(x.c),z:Math.min(.1,Math.max(.01,+x.z||.03))})).slice(0,300)}}
+ tx:(Array.isArray(d.tx)?d.tx:[]).filter(x=>x&&Number.isFinite(+x.x)&&Number.isFinite(+x.y)&&x.s).map(x=>({x:r4(+x.x),y:r4(+x.y),s:String(x.s).slice(0,80),c:okC(x.c),z:Math.min(.1,Math.max(.01,+x.z||.03))})).slice(0,300),
+ n:(Array.isArray(d.n)?d.n:[]).filter(x=>x&&Number.isFinite(+x.x)&&Number.isFinite(+x.y)&&x.s).map(x=>({x:r4(+x.x),y:r4(+x.y),s:String(x.s).slice(0,300),c:/^#[0-9a-f]{3,8}$/i.test(String(x.c))?String(x.c):'#2f74d0',d:String(x.d||'').slice(0,10)})).slice(0,300)}}
 const DR=t=>t.dr||(t.dr=normDr());
-const hasDr=t=>{const d=t.dr;return !!(d&&(d.b.length||d.s.length||d.tx.length))||t.rows.some(r=>r.px!=null)};
+const hasDr=t=>{const d=t.dr;return !!(d&&(d.b.length||d.s.length||d.tx.length||(d.n&&d.n.length)))||t.rows.some(r=>r.px!=null)};
 const placed=t=>t.rows.filter(r=>r.px!=null).length;
 
 /* Zeichnet alles (Grenze, Linien, Text, Häuser) als SVG – im Editor und für PDF/JPG */
+/* Beschriftung der Häuser und Info-Notizen auf der Karte */
+const pinLbl=()=>['aus','info','alles'].includes(S.settings.pinLbl)?S.settings.pinLbl:'info';
+const PLBL={aus:'Nur Farbe',info:'Name + Bemerkung',alles:'Alles mit Datum'};
+const wrapT=(x,max,lines)=>{const out=[];let cur='';for(const w of String(x||'').replace(/\s+/g,' ').trim().split(' ')){if(!w)continue;if((cur+' '+w).trim().length<=max)cur=(cur+' '+w).trim();else{if(cur)out.push(cur);cur=w.length>max?w.slice(0,max-1)+'…':w}if(out.length>=lines)break}if(cur&&out.length<lines)out.push(cur);
+ if(out.length===lines&&String(x).replace(/\s+/g,' ').trim().length>out.join(' ').length&&!out[lines-1].endsWith('…'))out[lines-1]=out[lines-1].slice(0,max-1).replace(/\s*$/,'')+'…';return out};
+const pinLines=(r,sts)=>{const m=pinLbl();if(m==='aus')return [];const L=[];if(r.name)L.push(...wrapT(r.name,22,1));if(r.note)L.push(...wrapT(r.note,24,2));
+ if(m==='alles'){const x=(sts||[]).find(z=>z.k===r.st);L.push(`${x?x.l:r.st}${r.sd?' · '+fmt(r.sd).slice(0,6):''}`);if(r.x1)L.push(...wrapT(r.x1,22,1));if(r.x2)L.push(...wrapT(r.x2,22,1))}return L};
+const FF='system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+function lblBox(x0,y0,lines,fs,bc,k,bold){if(!lines.length)return '';const pad=fs*.45,lh=fs*1.22,w=Math.max(...lines.map(l=>l.length))*fs*.56+pad*2,h=lines.length*lh+pad*1.1;
+ return `<rect x="${x0.toFixed(1)}" y="${(y0-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs*.35).toFixed(1)}" fill="#fff" fill-opacity=".94" stroke="${bc}" stroke-width="${(1.6*k).toFixed(2)}"/>`+lines.map((l,j)=>`<text x="${(x0+pad).toFixed(1)}" y="${(y0-h/2+pad*.55+lh*(j+.5)).toFixed(1)}" font-size="${fs.toFixed(1)}" font-family="${FF}" font-weight="${bold&&!j?800:600}" fill="#16181b" dominant-baseline="central">${esc(l)}</text>`).join('')}
 function ovInner(t,W,H,k,o={}){const d=DR(t),sts=tblCfg(t).sts;let s='';const X=v=>(v*W).toFixed(1),Y=v=>(v*H).toFixed(1);
  if(d.b.length){const pts=d.b.map(p=>X(p[0])+','+Y(p[1])).join(' '),bc=esc(d.bc);
   s+=d.b.length>2?`<polygon points="${pts}" fill="${bc}" fill-opacity=".13" stroke="${bc}" stroke-width="${(4*k).toFixed(2)}" stroke-linejoin="round"/>`:`<polyline points="${pts}" fill="none" stroke="${bc}" stroke-width="${(4*k).toFixed(2)}" stroke-dasharray="${10*k} ${7*k}"/>`;
@@ -1903,11 +1914,15 @@ function ovInner(t,W,H,k,o={}){const d=DR(t),sts=tblCfg(t).sts;let s='';const X=
   if(lb)g+=`<text x="${x.toFixed(1)}" y="${(y+R*.04).toFixed(1)}" font-size="${(R*(lb.length>2?.78:lb.length>1?.95:1.1)).toFixed(1)}" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(lb)}</text>`;
   else g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R*.28).toFixed(2)}" fill="#fff"/>`;
   s+=g});
+ t.rows.forEach(r=>{if(r.px==null)return;const L=pinLines(r,sts);if(L.length)s+=lblBox(r.px*W+R*1.45,r.py*H,L,R*.95,stColor(r.st,sts),k,!!r.name)});
+ (d.n||[]).forEach((x,i)=>{const X0=x.x*W,Y0=x.y*H,rr=R*1.05,c=esc(x.c);
+  if(o.selN===i)s+=`<circle cx="${X0.toFixed(1)}" cy="${Y0.toFixed(1)}" r="${(rr+6*k).toFixed(2)}" fill="none" stroke="#16181b" stroke-width="${(3*k).toFixed(2)}"/>`;
+  s+=lblBox(X0+rr*1.35,Y0,wrapT(x.s,26,3),R*.95,c,k,false)+`<circle cx="${X0.toFixed(1)}" cy="${Y0.toFixed(1)}" r="${rr.toFixed(2)}" fill="${c}" stroke="#fff" stroke-width="${(2.2*k).toFixed(2)}"/><text x="${X0.toFixed(1)}" y="${(Y0+rr*.05).toFixed(1)}" font-size="${(rr*1.3).toFixed(1)}" font-family="Georgia,serif" font-style="italic" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central">i</text>`});
  return s}
 const ovSvg=(t,W,H,k)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${ovInner(t,W,H,k)}</svg>`;
 const loadImage=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
 const compCache={};
-const ovKey=t=>JSON.stringify([t.dr||0,t.rows.map(r=>r.px!=null?[r.px,r.py,r.st,r.n,r.ty]:0),tblCfg(t).sts]);
+const ovKey=t=>JSON.stringify([t.dr||0,t.rows.map(r=>r.px!=null?[r.px,r.py,r.st,r.n,r.ty,r.name,r.note,r.sd]:0),tblCfg(t).sts,pinLbl()]);
 async function composite(t){const u=await getImg(t.id);if(!u||!hasDr(t))return u;const key=u.length+'|'+ovKey(t);if(compCache[t.id]?.key===key)return compCache[t.id].url;
  try{const im=await loadImage(u),W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0);
   const sv=await loadImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ovSvg(t,W,H,Math.max(W,H)/720)));x.drawImage(sv,0,0,W,H);
@@ -1921,12 +1936,13 @@ const IC={view:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 
  border:'<path d="M4 7l6-3 9 4-2 10-11 2z"/><circle cx="4" cy="7" r="1.6"/><circle cx="19" cy="8" r="1.6"/><circle cx="6" cy="20" r="1.6"/>',
  pen:'<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/>',
  arrow:'<path d="M5 19L19 5M10 5h9v9"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
- erase:'<path d="M8 20h12M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/><path d="M9 11l5 5"/>'};
-const TOOLS={view:'Ansehen',pin:'Haus',border:'Grenze',pen:'Stift',arrow:'Pfeil',text:'Text',erase:'Radierer'};
+ erase:'<path d="M8 20h12M4.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/><path d="M9 11l5 5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
+const TOOLS={view:'Ansehen',pin:'Haus',info:'Info',border:'Grenze',pen:'Stift',arrow:'Pfeil',text:'Text',erase:'Radierer'};
 const HINT={view:'Ziehen zum Verschieben, mit zwei Fingern zoomen. Tippe auf ein Haus, um es zu bearbeiten.',pin:'Tippe auf die Karte, wo ein Haus ist. Tippe auf ein Haus, um es zu ändern.',
  border:'Tippe Punkt für Punkt um das Gebiet herum. Punkte kannst du mit dem Finger verschieben.',pen:'Mit einem Finger zeichnen, mit zwei Fingern verschieben und zoomen.',arrow:'Pfeil mit einem Finger ziehen – vom Anfang zur Spitze.',
- text:'Tippe auf die Stelle, wo der Text stehen soll.',erase:'Tippe auf eine Linie, einen Pfeil oder einen Text, um ihn zu löschen.',move:'Tippe auf die neue Stelle für das Haus.',place:''};
-const rKarte=t=>{const adm=S.mode!=='verk',tools=adm?Object.keys(TOOLS):['view','pin'];
+ text:'Tippe auf die Stelle, wo der Text stehen soll.',info:'Tippe auf die Karte, um eine Info-Notiz zu setzen, z. B. „Hund im Hof“ oder „Klingel hinten“. Tippe auf eine Notiz, um sie zu ändern.',erase:'Tippe auf eine Linie, einen Pfeil oder einen Text, um ihn zu löschen.',move:'Tippe auf die neue Stelle für das Haus.',nmove:'Tippe auf die neue Stelle für die Notiz.',place:''};
+const rKarte=t=>{const adm=S.mode!=='verk',tools=adm?Object.keys(TOOLS):['view','pin','info'];
  return `<div id="med" class="med"><header class="medtop"><button class="medb" data-act="ed-done">← Fertig</button><b class="grow">Gebiet ${esc(t.nr)}${t.name?' · '+esc(t.name):''}</b><button class="medb" data-act="ed-undo" aria-label="Rückgängig" title="Rückgängig">↶</button><button class="medb" data-act="ed-fit" aria-label="Ganze Karte zeigen" title="Ganze Karte">⤢</button></header>
 <div id="mstage" class="mstage"><div id="mplane"><img id="medimg" alt="Karte von Gebiet ${esc(t.nr)}"><svg id="mov" data-noterms xmlns="http://www.w3.org/2000/svg"></svg></div><div id="medload" class="medload">Karte wird geladen …</div></div>
 <div id="medhint" class="medhint"></div><div id="medopts" class="medopts"></div>
@@ -1949,7 +1965,7 @@ function edFit(){const {w,h}=edSize(),s=Math.min(w/ED.W,h/ED.H);ED.fit=s;ED.s=s;
 function edCenter(px,py){const {w,h}=edSize();ED.s=Math.max(ED.s,ED.fit*3);ED.tx=w/2-px*ED.W*ED.s;ED.ty=h/2-py*ED.H*ED.s;edApply()}
 function edApply(){const p=$('#mplane');if(p)p.style.transform=`translate(${ED.tx}px,${ED.ty}px) scale(${ED.s})`;edSched()}
 function edSched(){if(ED&&!ED.raf)ED.raf=requestAnimationFrame(()=>{if(!ED)return;ED.raf=0;edDraw()})}
-function edDraw(){const o=$('#mov');if(!o||!ED)return;o.innerHTML=ovInner(ED.t,ED.W,ED.H,1/ED.s,{sel:ED.sel,edB:ED.tool==='border'})}
+function edDraw(){const o=$('#mov');if(!o||!ED)return;o.innerHTML=ovInner(ED.t,ED.W,ED.H,1/ED.s,{sel:ED.sel,selN:ED.selN,edB:ED.tool==='border'})}
 function edLoc(e){const st=$('#mstage'),r=st.getBoundingClientRect(),f=r.width/(st.offsetWidth||r.width)||1;return {x:(e.clientX-r.left)/f,y:(e.clientY-r.top)/f}}
 const toN=p=>[(p.x-ED.tx)/ED.s/ED.W,(p.y-ED.ty)/ED.s/ED.H];
 const toS=(nx,ny)=>({x:nx*ED.W*ED.s+ED.tx,y:ny*ED.H*ED.s+ED.ty});
@@ -1978,9 +1994,10 @@ function edUp(e){if(!ED||!ED.ptr.has(e.pointerId))return;const p=edLoc(e);ED.ptr
  if(D&&!D.moved&&!cancel)edTap(p)}
 function edWheel(e){if(!ED)return;e.preventDefault();const p=edLoc(e),f=Math.exp(-e.deltaY*.0015),ns=Math.min(Math.max(ED.s*f,ED.fit*.5),Math.max(ED.fit*14,3)),ix=(p.x-ED.tx)/ED.s,iy=(p.y-ED.ty)/ED.s;ED.s=ns;ED.tx=p.x-ix*ns;ED.ty=p.y-iy*ns;edApply()}
 function edHitPin(p){let best=-1,bd=24;ED.t.rows.forEach((r,i)=>{if(r.px==null)return;const s=toS(r.px,r.py),d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=i}});return best}
+function edHitNote(p){let best=-1,bd=26;(DR(ED.t).n||[]).forEach((x,i)=>{const s_=toS(x.x,x.y),d=Math.hypot(s_.x-p.x,s_.y-p.y);if(d<bd){bd=d;best=i}});return best}
 function edHitV(p){let best=-1,bd=22;DR(ED.t).b.forEach((q,i)=>{const s=toS(q[0],q[1]),d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=i}});return best}
 const segD=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let u=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;u=Math.max(0,Math.min(1,u));return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)};
-function edHitDr(p){const d=DR(ED.t);
+function edHitDr(p){const d=DR(ED.t);{const j=edHitNote(p);if(j>=0)return ['n',j]}
  for(let i=d.tx.length-1;i>=0;i--){const x=d.tx[i],c=toS(x.x,x.y),hw=Math.max(16,x.s.length*x.z*ED.W*ED.s*.32),hh=Math.max(16,x.z*ED.W*ED.s*.6);if(Math.abs(p.x-c.x)<hw&&Math.abs(p.y-c.y)<hh)return ['tx',i]}
  for(let i=d.s.length-1;i>=0;i--){const x=d.s[i],tol=Math.max(14,x.w*ED.W*ED.s/2+8),pts=(x.a?[x.p[0],x.p[x.p.length-1]]:x.p).map(q=>toS(q[0],q[1]));
   if(pts.length===1){if(Math.hypot(pts[0].x-p.x,pts[0].y-p.y)<tol)return ['s',i];continue}
@@ -1988,9 +2005,11 @@ function edHitDr(p){const d=DR(ED.t);
  return null}
 function edTap(p){const n=toN(p),t=ED.t,inside=n[0]>=0&&n[0]<=1&&n[1]>=0&&n[1]<=1;
  switch(ED.tool){
-  case 'view':{const i=edHitPin(p);if(i>=0)pinSheet(i);break}
-  case 'pin':{const i=edHitPin(p);if(i>=0){pinSheet(i);break}if(!inside)return;edPush();t.rows.push({s:ED.lastS||'',n:'',name:'',note:'',x1:'',x2:'',st:tblCfg(t).sts[0]?.k||'offen',px:r4(n[0]),py:r4(n[1]),ty:'haus'});edSave();pinSheet(t.rows.length-1,true);break}
+  case 'view':{const i=edHitPin(p);if(i>=0){pinSheet(i);break}const j=edHitNote(p);if(j>=0)noteSheet(j);break}
+  case 'info':{const j=edHitNote(p);if(j>=0){noteSheet(j);break}if(!inside)return;ED.nn=nP(n);noteSheet(-1);break}
+  case 'pin':{const i=edHitPin(p);if(i>=0){pinSheet(i);break}{const j=edHitNote(p);if(j>=0){noteSheet(j);break}}if(!inside)return;edPush();t.rows.push({s:ED.lastS||'',n:'',name:'',note:'',x1:'',x2:'',st:tblCfg(t).sts[0]?.k||'offen',px:r4(n[0]),py:r4(n[1]),ty:'haus'});edSave();pinSheet(t.rows.length-1,true);break}
   case 'place':case 'move':{if(!inside)return;const i=ED.tool==='place'?ED.place:ED.move,r=t.rows[i];if(!r){edTool(ED.prev);return}edPush();r.px=r4(n[0]);r.py=r4(n[1]);ED.place=ED.move=-1;edTool(ED.prev==='place'||ED.prev==='move'?'pin':ED.prev);edSave();toast(`${`${r.s} ${r.n}`.trim()||'Haus'} ist jetzt auf der Karte.`);break}
+  case 'nmove':{if(!inside)return;const x=DR(t).n[ED.nmove];if(x){edPush();x.x=r4(n[0]);x.y=r4(n[1]);edSave()}ED.nmove=-1;edTool('info');break}
   case 'border':{if(!inside)return;edPush();DR(t).b.push(nP(n));edSave();break}
   case 'text':{if(!inside)return;ED.tn=nP(n);sheet(`<h2>Text auf die Karte</h2><label>Text<input id="edtxt" maxlength="80" placeholder="z. B. Hund! oder Eingang hinten"></label><div class="actions"><button class="primary" data-act="ed-text-ok">Setzen</button><button data-act="close">Abbrechen</button></div>`);setTimeout(()=>$('#edtxt')?.focus(),50);break}
   case 'erase':{const h=edHitDr(p);if(!h){toast('Hier ist nichts zum Löschen. Ein Haus löschst du, indem du es antippst.');break}edPush();DR(t)[h[0]].splice(h[1],1);edSave();toast('Gelöscht.');break}}}
@@ -2004,16 +2023,21 @@ function edUI(){if(!ED||!$('#medopts'))return;const t=ED.t,k=ED.tool,sts=tblCfg(
  else if(k==='text')o=swatches(ED.col,'ed-col')+[[.02,'Klein'],[.03,'Mittel'],[.045,'Groß']].map(([w,l])=>`<button class="${ED.tz===w?'on':''}" data-act="ed-tz" data-k="${w}">${l}</button>`).join('');
  else if(k==='border')o=swatches(d.bc,'ed-bc')+`<button data-act="ed-bpop" ${d.b.length?'':'disabled'}>Letzten Punkt weg</button><button class="danger" data-act="ed-bclr" ${d.b.length?'':'disabled'}>Grenze löschen</button>`;
  else{const pl=t.rows.filter(r=>r.px!=null),cnt={};pl.forEach(r=>cnt[r.st]=(cnt[r.st]||0)+1);const miss=t.rows.length-pl.length;
-  o=`<span class="elg"><b>${pl.length}</b>&nbsp;${pl.length===1?'Haus':'Häuser'}</span>`+sts.map(x=>`<span class="elg"><i style="background:${stColor(x.k,sts)}"></i>${esc(x.l)} ${cnt[x.k]||0}</span>`).join('')+(miss?`<button data-act="ed-miss">${miss} ohne Ort</button>`:'')}
+  o=`<button data-act="ed-lbl" title="Was neben den Häusern steht">Beschriftung: ${PLBL[pinLbl()]}</button><span class="elg"><b>${pl.length}</b>&nbsp;${pl.length===1?'Haus':'Häuser'}</span>`+sts.map(x=>`<span class="elg"><i style="background:${stColor(x.k,sts)}"></i>${esc(x.l)} ${cnt[x.k]||0}</span>`).join('')+(miss?`<button data-act="ed-miss">${miss} ohne Ort</button>`:'')}
  $('#medhint').innerHTML=h;$('#medopts').innerHTML=o}
 const stChips=(cur,sts)=>sts.map(x=>`<button class="${cur===x.k?'on':''}" data-act="pin-st" data-k="${esc(x.k)}"><i style="background:${stColor(x.k,sts)}"></i>${esc(x.l)}</button>`).join('');
 const tyChips=cur=>Object.entries(TY).map(([k,l])=>`<button class="${(cur||'haus')===k?'on':''}" data-act="pin-ty" data-k="${k}">${l}</button>`).join('');
+function noteSheet(j){const d=DR(ED.t),x=j>=0?d.n[j]:null;ED.selN=j;ED.ncol=x?x.c:(ED.ncol||'#2f74d0');edSched();
+ sheet(`<h2>${x?'Info-Notiz':'Neue Info-Notiz'}</h2><label>Was soll auf der Karte stehen?<textarea id="edn" rows="3" maxlength="300" placeholder="z. B. Hund im Hof · Klingel hinten · Nur abends da">${esc(x?x.s:'')}</textarea></label>
+<p class="plbl">Farbe</p><div class="stchips" id="ednc">${swatches(ED.ncol,'ed-ncol')}</div>${x&&x.d?`<p class="muted small">Zuletzt geändert: ${fmt(x.d)}</p>`:''}
+<div class="actions"><button class="primary" data-act="ed-n-ok" data-k="${j}">Speichern</button>${x?`<button data-act="ed-n-move" data-k="${j}">Verschieben</button><button class="danger" data-act="ed-n-del" data-k="${j}">Löschen</button>`:'<button data-act="close">Abbrechen</button>'}</div>`);
+ if(!x)setTimeout(()=>$('#edn')?.focus(),60)}
 function pinSheet(i,isNew){const t=ED.t,r=t.rows[i];if(!r)return;ED.sel=i;edSched();const cfg=tblCfg(t),cols=cfg.cols.filter(c=>c.on);
  const un=isNew?t.rows.map((x,j)=>[x,j]).filter(([x,j])=>j!==i&&x.px==null&&(x.s||x.n||x.name)):[];
  const inp=c=>`<label>${esc(c.l)}<input data-pf="${c.k}" value="${esc(r[c.k]||'')}" autocomplete="off"></label>`,sN=cols.filter(c=>c.k==='s'||c.k==='n');
  sheet(`<h2>${isNew?'Neues Haus':esc(`${r.s} ${r.n}`.trim()||r.name||'Haus')}</h2>
 ${un.length?`<label>Adresse aus der Tabelle nehmen<select id="pinpick"><option value="">– neue Adresse –</option>${un.map(([x,j])=>`<option value="${j}">${esc(`${x.s} ${x.n}`.trim()||x.name)}</option>`).join('')}</select></label>`:''}
-<p class="plbl">Status</p><div class="stchips" id="pinst">${stChips(r.st,cfg.sts)}</div>
+<p class="plbl">Status</p><div class="stchips" id="pinst">${stChips(r.st,cfg.sts)}</div><p class="muted small" id="pinsd" style="margin:4px 0 0">${r.sd?'Status geändert am '+fmt(r.sd):''}</p>
 <p class="plbl">Art</p><div class="stchips" id="pinty">${tyChips(r.ty)}</div>
 ${sN.length===2?`<div class="sn">${sN.map(inp).join('')}</div>`:sN.map(inp).join('')}${cols.filter(c=>c.k!=='s'&&c.k!=='n').map(inp).join('')}
 <div class="actions"><button class="primary" data-act="pin-done">Fertig</button>${isNew?'<button data-act="pin-cancel">Abbrechen</button>':`<button data-act="pin-move">Verschieben</button><button data-act="pin-unplace">Von Karte nehmen</button><button class="danger" data-act="pin-del">Löschen</button>`}</div>`);
@@ -2030,7 +2054,12 @@ const EDACTS={
  'ed-miss':()=>{const t=ED.t,L=t.rows.map((r,i)=>[r,i]).filter(([r])=>r.px==null);
   sheet(`<h2>Noch nicht auf der Karte</h2><p class="muted small">Tippe eine Adresse an und dann auf die Stelle in der Karte.</p>${L.map(([r,i])=>`<button class="item" data-act="ed-place" data-i="${i}"><span class="grow"><b>${esc(`${r.s} ${r.n}`.trim()||r.name||'Ohne Adresse')}</b>${r.name&&(r.s||r.n)?`<small>${esc(r.name)}</small>`:''}</span></button>`).join('')}<div class="actions"><button data-act="close">Schließen</button></div>`)},
  'ed-place':b=>{ED.place=+b.dataset.i;closeSheet();edTool('place')},
- 'pin-st':b=>{const r=ED?.t.rows[ED.sel];if(!r)return;r.st=b.dataset.k;$('#pinst').innerHTML=stChips(r.st,tblCfg(ED.t).sts);edSave()},
+ 'pin-st':b=>{const r=ED?.t.rows[ED.sel];if(!r)return;if(r.st!==b.dataset.k)r.sd=today();r.st=b.dataset.k;$('#pinst').innerHTML=stChips(r.st,tblCfg(ED.t).sts);$('#pinsd')&&($('#pinsd').textContent='Status geändert am '+fmt(r.sd));edSave()},
+ 'ed-ncol':b=>{ED.ncol=b.dataset.k;$('#ednc').innerHTML=swatches(ED.ncol,'ed-ncol')},
+ 'ed-n-ok':b=>{const v=($('#edn')?.value||'').trim();if(!v){toast('Bitte einen Text eingeben.');return}const j=+b.dataset.k,d=DR(ED.t);edPush();if(j>=0&&d.n[j])Object.assign(d.n[j],{s:v.slice(0,300),c:ED.ncol,d:today()});else d.n.push({x:ED.nn[0],y:ED.nn[1],s:v.slice(0,300),c:ED.ncol,d:today()});ED.selN=-1;closeSheet();edSave()},
+ 'ed-n-del':b=>{const j=+b.dataset.k,d=DR(ED.t);if(!d.n[j])return;edPush();d.n.splice(j,1);ED.selN=-1;closeSheet();edSave();toast('Notiz gelöscht.')},
+ 'ed-n-move':b=>{ED.nmove=+b.dataset.k;closeSheet();edTool('nmove');toast('Tippe auf die neue Stelle für die Notiz.')},
+ 'ed-lbl':()=>{const L=['aus','info','alles'],m=L[(L.indexOf(pinLbl())+1)%3];S.settings.pinLbl=m;save();edSched();edUI();toast('Beschriftung: '+PLBL[m])},
  'pin-ty':b=>{const r=ED?.t.rows[ED.sel];if(!r)return;r.ty=b.dataset.k;$('#pinty').innerHTML=tyChips(r.ty);edSave()},
  'pin-done':()=>{const r=ED?.t.rows[ED.sel];if(r&&r.s)ED.lastS=r.s;closeSheet()},
  'pin-cancel':()=>{closeSheet();edUndo()},
@@ -2258,7 +2287,7 @@ function render(){const h=location.hash.slice(1)||'start';curT=null;let html,tab
 /* ---------- Bottom-Sheet & Dialoge ---------- */
 let pending=null;
 function sheet(html){$('#sheet .body').innerHTML=html;$('#sheet').hidden=false;document.body.classList.add('lock');const f=$('#sheet .body input:not([type=file]),#sheet .body select');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
-function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('lock');stopCam();pending=null;pendingImg=null;filmStop();if(ED&&ED.sel>=0){ED.sel=-1;edSched()}if(typeof SY!=='undefined'&&SY.needRender){SY.needRender=false;setTimeout(render,0)}}
+function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('lock');stopCam();pending=null;pendingImg=null;filmStop();if(ED&&ED.sel>=0){ED.sel=-1;edSched()}if(ED&&ED.selN>=0){ED.selN=-1;edSched()}if(typeof SY!=='undefined'&&SY.needRender){SY.needRender=false;setTimeout(render,0)}}
 function ask(msg,ok,fn){sheet(`<h2>Sicher?</h2><p>${esc(msg)}</p><div class="actions"><button class="primary" data-act="ok">${esc(ok)}</button><button data-act="close">Abbrechen</button></div>`);pending=fn}
 
 /* ---------- Ausgabe / Rückgabe ---------- */
