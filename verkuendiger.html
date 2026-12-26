@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="verk";window.GV_VER="78"</script>
+<script>window.GV_APP="verk";window.GV_VER="80"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete</title>
@@ -249,6 +249,8 @@ button.mc{padding:0;text-align:left;font:inherit;min-height:0}
 .omcrow{margin:10px 0}.omcrow b{display:flex;align-items:center;gap:8px;margin-bottom:6px}.omcrow b i{width:16px;height:16px;border-radius:4px;display:inline-block}.omsw{display:flex;flex-wrap:wrap;gap:6px}.omsw .sw{width:30px;height:30px;min-height:0;padding:0;border-radius:8px}.omsw .sw.on{outline:3px solid var(--ink);outline-offset:2px}
 .omtop{display:flex;gap:8px;align-items:center;margin:12px 0 0}.omtop select{flex:1}.omname{flex:1;font-size:17px}
 .omwrap{position:relative;line-height:0;border-radius:12px;overflow:hidden;background:var(--sea)}.omwrap img{width:100%;display:block}.omsvg{position:absolute;inset:0;width:100%;height:100%}.omar{cursor:pointer}.omar:hover polygon{fill-opacity:.7}
+.navno{width:22px;text-align:center;color:var(--mut);font-weight:700}
+.omlrow{display:flex;align-items:center;gap:8px;margin:-4px 0 10px}.omlrow .seg{flex:1;display:flex}.omlrow .seg button{flex:1}.omlrow .seg button{white-space:nowrap;padding:0 10px;font-size:14px}.omlab.oms{font-weight:700}
 .omlab{font-weight:800;fill:#fff;paint-order:stroke;stroke:#0009;stroke-width:3px;pointer-events:none;font-family:inherit}
 .omleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:14px}.omleg span{display:inline-flex;align-items:center;gap:6px}.omleg i{width:14px;height:14px;border-radius:4px;display:inline-block;opacity:.85}
 #mapfull .omleg{padding:6px 12px calc(env(safe-area-inset-bottom) + 10px);color:#fff}#mapfull .omfs{border-radius:0;background:none}#mapfull:not(.big) .omfs{max-width:100%;}#mapfull.big .omfs{width:260%}#mapfull.big .omfs img{width:100%;max-width:none;max-height:none}
@@ -1663,7 +1665,10 @@ function rStart(){const c={frei:0,aus:0,ueber:0};S.terrs.forEach(t=>c[stat(t)]++
  const orows=over.slice(0,5).map(rowT).join('')+(over.length>5?`<a class="link" href="#gebiete" data-act="statgo" data-k="ueber">Alle ${over.length} überfälligen ansehen</a>`:''),rb=repBanner(p.off.includes('over')?'':orows);
  const sec={over:()=>over.length&&!rb?`<h2>Überfällig <span class="muted small">(über ${S.settings.days} Tage)</span></h2>${over.map(rowT).join('')}`:'',
   next:()=>nx.length?`<h2>Als Nächstes frei</h2>${nx.map(rowT).join('')}<a class="link" href="#gebiete" data-act="gview" data-k="uebersicht" style="display:inline-block;margin:2px 0 6px">Alle freien Gebiete ansehen ›</a>`:'',
-  recent:()=>evHTML(ev)};
+  recent:()=>evHTML(ev),
+  soon:()=>{const L=repData().soon;return L.length?`<h2>Bald fällig <span class="muted small">(in den nächsten ${repCfg().warn} Tagen)</span></h2>${L.slice(0,6).map(x=>rowT(x.t)).join('')}`:''},
+  karte:()=>{const m=S.ovmaps&&S.ovmaps[0];if(!m||!m.areas.length)return '';return `<h2>Übersichtskarte <span class="muted small">${esc(m.name)}</span></h2><div class="omwrap"><img data-omimg="${esc(m.id)}" alt="Übersichtskarte">${omSVG(m,omMode)}</div>${omLegend(m,omMode)}<a class="link" href="#gebiete" data-act="gview" data-k="karte" style="display:inline-block;margin:2px 0 6px">Karte öffnen ›</a>`},
+  kz:()=>{const from=new Date(Date.parse(today())-30*864e5).toISOString().slice(0,10);let n=0,u=0,z=0;S.terrs.forEach(t=>t.log.forEach(l=>{if(l.out>=from){n++;l.back?z++:u++}}));return `<h2>Ausgaben der letzten 30 Tage</h2><div class="ovsum"><div><b>${n}</b> ${n===1?'Ausgabe':'Ausgaben'}</div><p class="muted small" style="margin:0">${u} noch unterwegs · ${z} schon zurück</p></div><a class="link" href="#gebiete" data-act="gview" data-k="kuerzlich" style="display:inline-block;margin:2px 0 6px">Alle Ausgaben ansehen ›</a>`}};
  return `${S.sample?`<div class="note"><span>Du siehst Beispieldaten zum Ausprobieren.</span><button data-act="remove-sample">Beispieldaten löschen</button></div>`:''}
 <section class="hero">${topo}<div class="in"><p class="kicker">${esc(S.settings.name||'Gebietsverwaltung')}</p>${greetHTML(S.settings.ga)}${heroTitle('Gebiete')}
 ${p.stats?`<div class="stats"><button class="stbtn" data-act="statgo" data-k="frei"><b>${c.frei}</b>frei</button><button class="stbtn" data-act="statgo" data-k="aus"><b>${c.aus+c.ueber}</b>ausgegeben</button><button class="stbtn ${c.ueber?'warn':''}" data-act="statgo" data-k="ueber"><b>${c.ueber}</b>überfällig</button></div>`:'<div style="height:14px"></div>'}
@@ -1682,7 +1687,8 @@ function tScore(t,q,extra){const qn=snorm(q);if(!qn)return 1;const nn=snorm(t.nr
  const hay=' '+snorm(`${t.nr} ${t.name} ${extra||''}`)+' ';return qn.split(' ').every(w=>hay.includes(w))?1:0}
 function tSearch(L,q,extra){if(!String(q||'').trim())return L;return L.map(t=>[t,tScore(t,q,extra?extra(t):'')]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||byNr(a[0],b[0])).map(x=>x[0])}
 const tExtra=t=>`${cur(t)?pname(cur(t).pid):''} ${fdName(t.fd)} ${grName(t.gr)}`;
-function gebList(){let L=S.terrs.slice().sort(byNr);
+const gSorter=()=>{const k=vw().gsort,SO=['ueber','aus','frei'];return {nr:byNr,name:(a,b)=>tname(a).localeCompare(tname(b),'de',{numeric:true})||byNr(a,b),status:(a,b)=>SO.indexOf(stat(a))-SO.indexOf(stat(b))||byNr(a,b),frei:(a,b)=>(cur(a)?1:0)-(cur(b)?1:0)||sinceFree(b)-sinceFree(a)||byNr(a,b),aus:(a,b)=>((b.log[0]||{}).out||'').localeCompare((a.log[0]||{}).out||'')||byNr(a,b)}[k]||byNr};
+function gebList(){let L=S.terrs.slice().sort(gSorter());
  if(gq.trim()){const R=tSearch(L,gq,tExtra),hid=(gf!=='alle'||gfd||ggr)?R.filter(t=>!gebFilt([t]).length).length:0;
   if(!S.terrs.length)return '';if(!R.length)return `<p class="muted empty">Kein Gebiet passt zu „${esc(gq)}“. Gesucht wurde in allen ${S.terrs.length} Gebieten.</p>`;
   return `<p class="muted small" style="margin:4px 0 8px">${R.length} Treffer in allen Gebieten${hid?` – ${hid} davon außerhalb des gewählten Filters`:''}</p>${R.map(rowT).join('')}`}
@@ -1692,7 +1698,7 @@ function gebList(){let L=S.terrs.slice().sort(byNr);
 function gebFilt(L){if(gf!=='alle')L=L.filter(t=>gf==='aus'?stat(t)!=='frei':stat(t)===gf);if(gfd)L=L.filter(t=>gfd==='__none'?!FD(t.fd):t.fd===gfd);return grFilter(L)}
 let gview='liste',gnext=false,gtile='kacheln',gonly=false;
 const rGebiete=()=>`<section class="pad"><div class="head"><h1>Gebiete</h1><span class="actions" style="margin:0;flex-wrap:nowrap"><button data-act="imp-open">Hochladen</button><button class="primary" data-act="new-terr">+ Gebiet</button></span></div>
-<div class="seg gtabs" role="tablist"><button role="tab" data-act="gview" data-k="liste" class="${gview==='liste'?'on':''}" aria-selected="${gview==='liste'}">Liste</button><button role="tab" data-act="gview" data-k="uebersicht" class="${gview==='uebersicht'?'on':''}" aria-selected="${gview==='uebersicht'}">Was ist frei?</button><button role="tab" data-act="gview" data-k="kuerzlich" class="${gview==='kuerzlich'?'on':''}" aria-selected="${gview==='kuerzlich'}">Ausgaben</button><button role="tab" data-act="gview" data-k="karte" class="${gview==='karte'?'on':''}" aria-selected="${gview==='karte'}">Karte</button></div>
+${(()=>{const on=gtabsOn();if(!on.includes(gview))gview=on[0];return on.length>1?`<div class="seg gtabs" role="tablist">${on.map(k=>`<button role="tab" data-act="gview" data-k="${k}" class="${gview===k?'on':''}" aria-selected="${gview===k}">${GTABS.find(x=>x[0]===k)[1]}</button>`).join('')}</div>`:''})()}
 ${gview==='karte'?omHTML():!S.folders.length&&!S.groups.length?`<div class="orgrow"><span class="muted small">Ordnen in</span><button data-act="fd-manage">+ Ordner</button><button data-act="gr-manage">+ Dienstgruppen</button></div>`:fdBar()+grBar()}${gview==='karte'?'':gview==='uebersicht'?ovHTML():gview==='kuerzlich'?kzHTML():`<input id="gq" type="search" placeholder="Suchen: Nummer, Name, Verkündiger" value="${esc(gq)}" aria-label="Gebiete suchen">
 <div class="chips scrollx">${(n=>[['alle','Alle',S.terrs.length],['frei','Frei',n.frei],['aus','Ausgegeben',n.aus],['ueber','Überfällig',n.ueber]])(S.terrs.reduce((a,t)=>{const x=stat(t);a[x==='frei'?'frei':'aus']++;if(x==='ueber')a.ueber++;return a},{frei:0,aus:0,ueber:0})).map(([k,l,n])=>`<button data-act="gf" data-k="${k}" class="${gf===k?'on':''}">${l} <span>${n}</span></button>`).join('')}</div>
 <div id="list">${gebList()}</div>`}</section>`;
@@ -1745,6 +1751,7 @@ const EINST=[
  {k:'allgemein',l:'Allgemein',ic:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   d:()=>S.mode==='verk'?`Dein Name: ${S.me.name||'–'}`:[S.settings.name,S.settings.ga&&'GA: '+S.settings.ga,'Karte: '+({qr:'QR-Film',ask:'fragen',pdf:'PDF',jpg:'JPG',none:'ohne'}[S.settings.mapMode==='one'?'qr':S.settings.mapMode||'qr'])].filter(Boolean).join(' · ')},
  {k:'fristen',adm:1,l:'Fristen & Info',ic:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',d:()=>`Haltungsdauer ${S.settings.days||120} Tage · Info an ${contacts().map(c=>c.name||c.l).join(', ')||'– noch niemand –'}`},
+ {k:'views',l:'Ansichten & Reihenfolge',ic:'<path d="M4 6h16M4 12h10M4 18h6"/><path d="M18 14v6M15 17l3 3 3-3"/>',d:()=>S.mode==='verk'?'Startseite und Leiste ordnen':`Start: ${({start:'Startseite',gebiete:'Gebiete',karte:'Karte',verkuendiger:'Verkündiger'})[vw().open]} · ${gtabsOn().length} Reiter`},
  {k:'pers',l:'Personalisieren',href:'#personalisieren',ic:'<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 1 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/>',d:()=>'Farbschema, Titel & Logo, Startseite, Begriffe, Tabelle'},
  {k:'apps',adm:1,l:'Apps & QR-Codes',ic:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>',d:()=>`Freischaltcode ${vCode()} · Apps per QR-Code verteilen`},
  {k:'drive',adm:1,l:'Google Drive',ic:'<path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="M8 3l8 17M16 3L6 20M2 13h20"/>',d:()=>S.settings.gcid?'Eingerichtet':'Optional – Karten direkt aus Google Drive laden'},
@@ -1793,6 +1800,7 @@ ${APP==='verk'?`<h2>App-Code</h2><div class="status">${S.me.pin?(S.me.lock!==fal
 <button class="primary" data-act="install">App installieren</button><p id="instHint" class="muted small"></p>
 `,
   sync:()=>syncPage(),
+  views:()=>viewsPage(),
   daten:()=>`<h2>Daten &amp; Backup</h2><p class="muted small">Alle Daten bleiben nur auf diesem Gerät. Mach regelmäßig ein Backup, besonders vor einem Handywechsel.</p>
 ${S.mode==="verk"?"":`<h2>Excel</h2><p>Alle Gebiete, den Verlauf, die Verkündiger und die Adresslisten als Excel-Tabelle (.xlsx) – zum Ausdrucken, Auswerten oder Weitergeben.</p><button class="primary" data-act="excel">Als Excel-Datei exportieren</button><h2>Backup</h2>`}<p>Das Backup ist <b>eine ZIP-Datei mit allen Karten</b> und allen Daten. Damit kannst du alles auf einem neuen Handy wiederherstellen. Im Ordner „karten“ der ZIP-Datei liegen die Karten zusätzlich als Bilder.</p><p class="muted small">${bkAgo()} · ${[...S.terrs,...S.mine].filter(t=>t.img).length} Karten gespeichert</p><div class="actions"><button class="primary" data-act="export">Backup mit Karten speichern</button><label class="btn" style="margin:0">Backup laden<input type="file" id="imp" accept=".zip,.json,application/zip,application/json" hidden></label></div><h3 style="margin-top:18px">Automatisch</h3>
 <label>An Backup erinnern<select id="bkint">${[[0,'Nie'],[1,'Täglich'],[7,'Jede Woche'],[14,'Alle 2 Wochen'],[30,'Jeden Monat']].map(([v,l])=>`<option value="${v}" ${bkInt()===v?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -2832,7 +2840,18 @@ const omMap=()=>{if(!Array.isArray(S.ovmaps))S.ovmaps=[];return S.ovmaps.find(m=
 const omCentroid=pts=>{let a=0,x=0,y=0;for(let i=0;i<pts.length;i++){const [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length],f=x1*y2-x2*y1;a+=f;x+=(x1+x2)*f;y+=(y1+y2)*f}if(Math.abs(a)<1e-9){const n=pts.length;return [pts.reduce((s,q)=>s+q[0],0)/n,pts.reduce((s,q)=>s+q[1],0)/n]}return [x/(3*a),y/(3*a)]};
 function omSVG(m,mode,edit){const W=m.w,H=m.h,fs=Math.max(12,Math.round(W/34));
  return `<svg class="omsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="${edit?'true':'false'}">${m.areas.map(a=>{const t=T(a.tid),pts=a.pts.map(q=>(q[0]*W).toFixed(1)+','+(q[1]*H).toFixed(1)).join(' '),[cx,cy]=omCentroid(a.pts),col=edit?(t?'#3b7dd8':'#999'):omCol(t,mode);
-  return `<g class="omar" ${edit?`data-oa="${esc(a.id)}"`:`data-act="om-area" data-id="${esc(a.id)}"`} role="button" aria-label="Gebiet ${esc(t?t.nr:'?')}"><polygon points="${pts}" fill="${col}" fill-opacity="${edit?.25:.5}" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${t?`<text x="${(cx*W).toFixed(1)}" y="${(cy*H).toFixed(1)}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" class="omlab">${esc(t.nr)}</text>`:''}</g>`}).join('')}</svg>`}
+  return `<g class="omar" ${edit?`data-oa="${esc(a.id)}"`:`data-act="om-area" data-id="${esc(a.id)}"`} role="button" aria-label="Gebiet ${esc(t?t.nr:'?')}"><polygon points="${pts}" fill="${col}" fill-opacity="${edit?.25:.5}" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${t?omLabel(t,a,cx*W,cy*H,fs,W,H,edit):''}</g>`}).join('')}</svg>`}
+/* Beschriftung in der Fläche: Nummer, an wen, wie lange */
+const OML=[['nr','Nummer'],['name','+ Name'],['alles','+ Dauer']];
+const omLbl=()=>OML.some(x=>x[0]===S.settings.omLbl)?S.settings.omLbl:'alles';
+const shortName=n=>{n=String(n||'').trim();return n.length<=16?n:(()=>{const p=n.split(' ');return p.length>1?(p[0]+' '+p[p.length-1][0]+'.').slice(0,16):n.slice(0,15)+'…'})()};
+function omLines(t){const m=omLbl(),c=cur(t),L=[];if(m==='nr')return L;
+ if(c){L.push(shortName(pname(c.pid)));if(m==='alles')L.push(stat(t)==='ueber'?`überfällig · ${diff(c.out)} T.`:`seit ${tgD(diff(c.out)).replace(' Tagen',' T.').replace(' Tag',' T.')}`)}
+ else if(m==='alles'){if(t.nb)L.push('nicht ausgeben');else{const d=sinceFree(t);L.push(d===Infinity?'noch nie':inRuhe(t)?`zurück vor ${d} T.`:`frei seit ${d} T.`)}}
+ return L}
+function omLabel(t,a,x,y,fs,W,H,edit){const L=edit?[]:omLines(t);let xs=a.pts.map(q=>q[0]*W),bw=Math.max(...xs)-Math.min(...xs);
+ const f2=fs*.62,need=Math.max(String(t.nr).length*fs*.62,...L.map(l=>l.length*f2*.58)),k=Math.max(.55,Math.min(1,bw*1.05/(need||1))),F=fs*k,G=f2*k,lh=G*1.18,tot=F+L.length*lh,y0=y-tot/2+F/2;
+ return `<text x="${x.toFixed(1)}" y="${y0.toFixed(1)}" font-size="${F.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="omlab">${esc(t.nr)}</text>`+L.map((l,i)=>`<text x="${x.toFixed(1)}" y="${(y0+F/2+lh*(i+.5)+G*.1).toFixed(1)}" font-size="${G.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="omlab oms">${esc(l)}</text>`).join('')}
 function omLegend(m,mode){const cnt={};m.areas.forEach(a=>{const k=omKey(T(a.tid),mode);if(k)cnt[k]=(cnt[k]||0)+1});
  return `<div class="omleg">${OMC[mode].filter(([k])=>cnt[k]||!['sperr','ruhe'].includes(k)).map(([k,c,l])=>`<span><i style="background:${omC(mode,k)}"></i>${l} <b>${cnt[k]||0}</b></span>`).join('')}</div>`}
 function omHTML(){const m=omMap();
@@ -2840,6 +2859,7 @@ function omHTML(){const m=omMap();
  const unass=S.terrs.length?m.areas.filter(a=>!T(a.tid)).length:0;
  return `<div class="omtop">${S.ovmaps.length>1?`<select id="omsel" aria-label="Übersichtskarte wählen">${S.ovmaps.map(x=>`<option value="${esc(x.id)}" ${x===m?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:`<b class="omname">${esc(m.name)}</b>`}<button data-act="om-cols">Farben</button><button data-act="om-menu">Bearbeiten</button></div>
 <div class="chips scrollx">${OMM.map(([k,l])=>`<button data-act="om-mode" data-k="${k}" class="${omMode===k?'on':''}">${l}</button>`).join('')}</div>
+<div class="omlrow"><span class="muted small">Beschriftung</span><div class="seg sm">${OML.map(([k,l])=>`<button data-act="om-lbl" data-k="${k}" class="${omLbl()===k?'on':''}">${l}</button>`).join('')}</div></div>
 ${m.areas.length?'':`<div class="status">Noch keine Gebiete eingezeichnet. <button class="link" data-act="om-edit">Jetzt einzeichnen</button></div>`}
 <div class="omwrap"><img data-omimg="${esc(m.id)}" alt="Übersichtskarte ${esc(m.name)}">${omSVG(m,omMode)}<button class="mfbtn" data-act="om-full">⤢ Vollbild</button></div>
 ${m.areas.length?omLegend(m,omMode):''}<p class="muted small">Tippe auf ein Gebiet für Details.${unass?` ${unass} Fläche(n) ohne Gebiet.`:''}</p>`}
@@ -3290,15 +3310,33 @@ async function pimpTemplate(){const blob=buildXlsx([{name:'Verkündiger',w:[26,1
 /* ---------- Personalisieren ---------- */
 const COLS0=[{k:'s',l:'Straße',on:true},{k:'n',l:'Nr.',on:true},{k:'name',l:'Name',on:true},{k:'note',l:'Bemerkung',on:true},{k:'x1',l:'Extra 1',on:false},{k:'x2',l:'Extra 2',on:false}];
 const STS0=[{k:'offen',l:'Offen'},{k:'besucht',l:'Besucht'},{k:'na',l:'Nicht angetroffen'},{k:'brief',l:'Brief geschrieben'},{k:'nicht',l:'Nicht besuchen'}];
-const SECS={over:'Überfällige Gebiete',next:'Als Nächstes frei',recent:'Letzte Vorgänge'};
+const SECS={over:'Überfällige Gebiete',soon:'Bald fällig',next:'Als Nächstes frei',karte:'Übersichtskarte (klein)',kz:'Ausgaben der letzten 30 Tage',recent:'Letzte Vorgänge'};
+const GTABS=[['liste','Liste'],['uebersicht','Was ist frei?'],['kuerzlich','Ausgaben'],['karte','Karte']];
+const NAVS=[['start','Start'],['gebiete','Gebiete'],['verkuendiger','Verkündiger'],['einstellungen','Einstellungen']];
+const GSORT=[['nr','Nummer'],['name','Name A–Z'],['status','Status (überfällig zuerst)'],['frei','Am längsten frei zuerst'],['aus','Zuletzt ausgegeben zuerst']];
+const ordered=(arr,all)=>[...new Set([...(Array.isArray(arr)?arr:[]).filter(k=>all.includes(k)),...all])];
+const vw=()=>{const v=S.settings.views||{};return {gtabs:ordered(v.gtabs,GTABS.map(x=>x[0])),goff:(Array.isArray(v.goff)?v.goff:[]).filter(k=>GTABS.some(x=>x[0]===k)),nav:ordered(v.nav,NAVS.map(x=>x[0])),open:['start','gebiete','karte','verkuendiger'].includes(v.open)?v.open:'start',gsort:GSORT.some(x=>x[0]===v.gsort)?v.gsort:'nr'}};
+const setVw=(k,val)=>{S.settings.views={...vw(),[k]:val};save()};
+const gtabsOn=()=>{const v=vw(),L=v.gtabs.filter(k=>!v.goff.includes(k));return L.length?L:['liste']};
 let termsOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='termbox')termsOpen=e.target.open},true);
 const TERMS=[['Gebiete','Gebiete'],['Gebiet','Gebiet'],['Verkündiger','Verkündiger'],['Gruppen','Gruppen'],['Gruppe','Gruppe'],['Ordner','Ordner'],['Ausgabe','Ausgabe'],['Rückgabe','Rückgabe'],['Frei','Frei'],['Ausgegeben','Ausgegeben'],['Überfällig','Überfällig']];
-const PERS0={title:'',logo:'none',greet:true,stats:true,secs:['over','next','recent'],off:[],terms:{},cols:null,sts:null};
+const PERS0={title:'',logo:'none',greet:true,stats:true,secs:['over','soon','next','karte','kz','recent'],off:['soon','karte','kz'],terms:{},cols:null,sts:null};
 const pers=()=>{const p={...PERS0,...(S.settings.pers&&typeof S.settings.pers==='object'?S.settings.pers:{})};
- p.secs=[...new Set([...(Array.isArray(p.secs)?p.secs:[]).filter(k=>SECS[k]),...PERS0.secs])];p.off=Array.isArray(p.off)?p.off:[];p.terms=p.terms&&typeof p.terms==='object'?p.terms:{};
+ {const had=Array.isArray(p.secs)?p.secs.filter(k=>SECS[k]):[];const neu=PERS0.secs.filter(k=>!had.includes(k));p.secs=[...new Set([...had,...PERS0.secs])];p.off=[...new Set([...(Array.isArray(p.off)?p.off:[]),...(had.length?neu.filter(k=>['soon','karte','kz'].includes(k)):[])])]}p.terms=p.terms&&typeof p.terms==='object'?p.terms:{};
  const cs=Array.isArray(p.cols)?p.cols:[];p.cols=COLS0.map(c=>({...c,...(cs.find(x=>x&&x.k===c.k)||{})}));
  p.sts=Array.isArray(p.sts)&&p.sts.length?p.sts.filter(x=>x&&x.k).map(x=>({k:String(x.k),l:String(x.l||x.k)})):STS0.map(x=>({...x}));if(!p.sts.some(x=>x.k==='offen'))p.sts.unshift({k:'offen',l:'Offen'});return p};
 const tblCfg=t=>{const p=pers();if(t&&t.tc&&Array.isArray(t.tc.cols))return {cols:COLS0.map(c=>({...c,...(t.tc.cols.find(x=>x&&x.k===c.k)||{})})),sts:Array.isArray(t.tc.sts)&&t.tc.sts.length?t.tc.sts:p.sts};return {cols:p.cols,sts:p.sts}};
+const mvBtns=(grp,k,i,n)=>`<button class="x" data-act="vw-mv" data-g="${grp}" data-k="${k}" data-d="-1" ${i?'':'disabled'} aria-label="Nach oben">↑</button><button class="x" data-act="vw-mv" data-g="${grp}" data-k="${k}" data-d="1" ${i<n-1?'':'disabled'} aria-label="Nach unten">↓</button>`;
+function viewsPage(){const v=vw(),p=pers(),adm=S.mode!=='verk';
+ return `<p class="muted">Stell ein, was du wo siehst. Mit den Pfeilen änderst du die Reihenfolge, mit dem Haken blendest du etwas aus.</p>
+<h3>Beim Öffnen der App</h3><label>Zuerst zeigen<select id="vwopen">${[['start','Startseite'],...(adm?[['gebiete','Gebiete'],['karte','Gebiete → Karte']]:[]),['verkuendiger','Verkündiger']].filter(x=>adm||x[0]!=='verkuendiger').map(([k,l])=>`<option value="${k}" ${v.open===k?'selected':''}>${l}</option>`).join('')}</select></label>
+<h3>Startseite – Bereiche</h3><div class="implist">${p.secs.filter(k=>adm||['recent','next'].includes(k)).map((k,i,a)=>`<div class="secrow"><input type="checkbox" data-psec="${k}" ${p.off.includes(k)?'':'checked'} aria-label="${SECS[k]} anzeigen"><b>${SECS[k]}</b><button class="x" data-act="pers-up" data-k="${k}" ${i?'':'disabled'} aria-label="Nach oben">↑</button><button class="x" data-act="pers-down" data-k="${k}" ${i<a.length-1?'':'disabled'} aria-label="Nach unten">↓</button></div>`).join('')}</div>
+<label class="tog">Zahlen oben (frei, ausgegeben, überfällig)<input type="checkbox" data-pers="stats" ${p.stats?'checked':''}></label>
+${adm?`<h3>Gebiete – Reiter</h3><p class="muted small">Der oberste sichtbare Reiter öffnet sich zuerst.</p><div class="implist">${v.gtabs.map((k,i)=>`<div class="secrow"><input type="checkbox" data-vwtab="${k}" ${v.goff.includes(k)?'':'checked'} aria-label="${GTABS.find(x=>x[0]===k)[1]} anzeigen"><b>${GTABS.find(x=>x[0]===k)[1]}</b>${mvBtns('gtabs',k,i,v.gtabs.length)}</div>`).join('')}</div>
+<label>Gebietsliste sortieren nach<select id="vwgsort">${GSORT.map(([k,l])=>`<option value="${k}" ${v.gsort===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
+<h3>Untere Leiste – Reihenfolge</h3><div class="implist">${v.nav.filter(k=>adm||k!=='verkuendiger'&&k!=='gebiete').map((k,i,a)=>`<div class="secrow"><span class="navno" aria-hidden="true">${i+1}.</span><b>${NAVS.find(x=>x[0]===k)[1]}</b>${mvBtns('nav',k,i,a.length)}</div>`).join('')}</div>
+<div class="actions"><button data-act="vw-reset">Alles auf Standard</button></div>`}
+function applyNav(){const v=vw();$$('nav a').forEach(a=>{const k=(a.getAttribute('href')||'').slice(1);const i=v.nav.indexOf(k);a.style.order=i<0?9:i})}
 function setPers(k,v){S.settings.pers={...pers(),[k]:v};save();applyPers()}
 let termRules=[];
 function applyPers(){const p=pers();ST=Object.fromEntries(p.sts.map(x=>[x.k,x.l]));
@@ -3324,8 +3362,7 @@ ${p.logo==='custom'?`<div class="colrow" style="margin-top:8px"><img class="hlog
 <h2>Startseite</h2>
 <label class="tog">Begrüßung mit Namen („${greetWord()}, …!“)<input type="checkbox" data-pers="greet" ${p.greet?'checked':''}></label>
 ${S.mode==='verk'?'':`<label class="tog">Zahlen oben (frei, ausgegeben, überfällig)<input type="checkbox" data-pers="stats" ${p.stats?'checked':''}></label>
-<p style="font-weight:600;font-size:14px;margin:14px 0 6px">Bereiche auf der Startseite – Reihenfolge mit den Pfeilen</p>
-<div class="implist">${p.secs.map((k,i)=>`<div class="secrow"><input type="checkbox" data-psec="${k}" ${p.off.includes(k)?'':'checked'} aria-label="${SECS[k]} anzeigen"><b>${SECS[k]}</b><button class="x" data-act="pers-up" data-k="${k}" ${i?'':'disabled'} aria-label="Nach oben">↑</button><button class="x" data-act="pers-down" data-k="${k}" ${i<p.secs.length-1?'':'disabled'} aria-label="Nach unten">↓</button></div>`).join('')}</div>`}
+<a class="btn" href="#einstellungen-views" style="margin-top:10px">Bereiche der Startseite sortieren ›</a>`}
 ${S.mode==='verk'?'':`<details class="optbox" id="termbox" ${termsOpen?'open':''}><summary><b>Eigene Begriffe</b> <span class="muted small">(optional${(n=>n?` · ${n} geändert`:'')(TERMS.filter(([k])=>p.terms[k]).length)})</span></summary><p class="muted small">Benenne Wörter in der ganzen App um, z. B. „Verkündiger“ → „Mitglieder“ oder „Gruppe“ → „Dienstgruppe“. Leer = Standard.</p>
 <div class="termgrid">${TERMS.map(([k,d])=>`<label>${d}<input data-term="${k}" value="${esc(p.terms[k]||'')}" placeholder="${d}"></label>`).join('')}</div></details>
 <h2>Bearbeitungstabelle</h2><p class="muted small">Welche Spalten die Adress-Tabelle in jedem Gebiet hat und wie sie heißen.</p>
@@ -3376,7 +3413,7 @@ let acts={};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  acts={
   close:closeSheet,ok:()=>{const f=pending;closeSheet();f&&f()},
-  'om-mode':()=>{omMode=b.dataset.k;render()},'om-cols':omCols,
+  'om-mode':()=>{omMode=b.dataset.k;render()},'om-lbl':()=>{S.settings.omLbl=b.dataset.k;save();render()},'om-cols':omCols,
   'om-col':()=>{const [m,k,c]=b.dataset.k.split(':');S.settings.omCol={...(S.settings.omCol||{}),[m+':'+k]:c};save();omCols();render()},
   'om-colreset':()=>{const m=omMode,o={...(S.settings.omCol||{})};for(const k of Object.keys(o))if(k.startsWith(m+':'))delete o[k];S.settings.omCol=o;save();omCols();render()},
   'om-tsave':()=>{const t=T(b.dataset.id);if(!t)return;t.note=$('#omnote').value.trim();t.nb=$('#omnb').checked;t.nbr=t.nb?$('#omnbr').value.trim():'';save();closeSheet();render();toast(t.nb?`Gebiet ${t.nr}: nicht ausgeben`:'Gespeichert.')},'om-area':()=>omArea(b.dataset.id),'om-menu':omMenu,'om-full':omFull,'om-edit':()=>omEdit(),
@@ -3393,7 +3430,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   statgo:()=>{gf=b.dataset.k;gview='liste';gq='';if(location.hash==='#gebiete')render();else location.hash='#gebiete'},
   pf:()=>{pf=b.dataset.k;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#plist').innerHTML=pubList()},
   pg:()=>{pg=b.dataset.k;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#plist').innerHTML=pubList()},
-  pv:()=>{pv=b.dataset.k;render()},
+  pv:()=>{pv=b.dataset.k;S.settings.pv=pv;save();render()},
   'grp-tog':()=>{const k=b.dataset.k;grClosed.has(k)?grClosed.delete(k):grClosed.add(k);$('#plist').innerHTML=pubList()},
   'new-terr':()=>editTerr(),'edit-terr':()=>editTerr(id),'save-terr':()=>saveTerr(id),
   'del-terr':()=>{const t=T(id);ask(`Gebiet ${t.nr} mit Verlauf und Karte löschen?`,'Löschen',async()=>{S.terrs=S.terrs.filter(x=>x!==t);await dbDel('img:'+t.id);save();toast('Gebiet gelöscht.');location.hash='#gebiete'})},
@@ -3437,6 +3474,8 @@ ${S.settings.gcid?`<button class="btn" data-act="gd-open" style="width:100%;marg
   'gd-crumb':()=>{gPath=gPath.slice(0,+b.dataset.i+1);gBrowse()},'gd-back':()=>gBrowse(),
   'gd-root':()=>{gPath=[{id:'root',name:'Meine Ablage'}];gBrowse()},'gd-shared':()=>{gPath=[{id:'shared',name:'Für mich freigegeben'}];gBrowse()},
   'pers-logo':()=>{setPers('logo',b.dataset.k);render()},
+  'vw-mv':()=>{const g=b.dataset.g,k=b.dataset.k,d=+b.dataset.d,a=vw()[g].slice(),i=a.indexOf(k),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setVw(g,a);if(g==='nav')applyNav();render()},
+  'vw-reset':()=>{S.settings.views={};const p=pers();setPers('secs',PERS0.secs);setPers('off',PERS0.off);applyNav();render();toast('Ansichten auf Standard gesetzt.')},
   'pers-up':()=>{const p=pers(),a=p.secs,i=a.indexOf(b.dataset.k);if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];setPers('secs',a);render()}},
   'pers-down':()=>{const p=pers(),a=p.secs,i=a.indexOf(b.dataset.k);if(i>=0&&i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];setPers('secs',a);render()}},
   'pst-add':()=>{const v=$('#pstnew').value.trim();if(!v){toast('Bitte einen Namen eingeben.');return}const p=pers();if(p.sts.length>=12){toast('Höchstens 12 Status.');return}p.sts.push({k:'c'+uid(),l:v});setPers('sts',p.sts);render()},
@@ -3499,12 +3538,15 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.look==='accent'){S.settings.look={...look(),accent:t.value};applyLook()}
  if(t.id==='gq'){gq=t.value;$('#list').innerHTML=gebList()}
  if(t.id==='pq'){pq=t.value;$('#plist').innerHTML=pubList()}
- if(t.id==='psort'){ps=t.value;$('#plist').innerHTML=pubList()}
+ if(t.id==='psort'){ps=t.value;S.settings.ps=ps;save();$('#plist').innerHTML=pubList()}
  if(t.dataset.cell&&curT){const [i,f]=t.dataset.cell.split(':');if(curT.rows[i]){curT.rows[i][f]=t.value;save()}}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='vt')vorgang(t.value,vmode,vpre,vwish);
  if(t.id==='omsel'){omId=t.value;render()}
  if(t.id==='bkint'){S.settings.bkInt=+t.value;save()}
+ if(t.id==='vwopen'){setVw('open',t.value)}
+ if(t.id==='vwgsort'){setVw('gsort',t.value)}
+ if(t.dataset.vwtab){const v=vw(),k=t.dataset.vwtab;let off=t.checked?v.goff.filter(x=>x!==k):[...v.goff,k];if(v.gtabs.every(x=>off.includes(x))){off=off.filter(x=>x!==k);t.checked=true;toast('Mindestens ein Reiter muss sichtbar bleiben.')}setVw('goff',off);render()}
  if(t.id==='ruhe'){S.settings.ruhe=+t.value;save();render()}
  if(t.id==='omnb'){const w=$('#omnbrw');if(w)w.hidden=!t.checked}
  if(t.id==='sycfg'){const pc=syParseCfg(t.value);if(pc.db&&$('#sydb')&&!$('#sydb').value)$('#sydb').value=pc.db}
@@ -3543,7 +3585,9 @@ addEventListener('hashchange',()=>{closeSheet();render();scrollTo(0,0);if(afterN
 (async()=>{await openDB();let st=await dbGet('state');if(!st&&APP==='verk')st=await migrateOld();S=st?normalize(st):sample();
  if(!S.settings.lookV2){S.settings.lookV2=1;const L=S.settings.look;if(!L||!L.preset||(L.preset==='petrol'&&!L.accent))S.settings.look={...(L||{}),preset:'profi'}}
  if(APP==='admin'&&S.mode==='verk')S.mode='';vLocked=vNeedLock();if(APP==='verk'&&S.mode==='aufseher')S.mode=S.me.name?'verk':'';
- if(!st)save();applyTheme();applyPers();render();setTimeout(()=>snapMaybe(),3000);syInit()})();
+ if(!st)save();applyTheme();applyPers();applyNav();
+ {if(S.settings.ps)ps=S.settings.ps;if(S.settings.pv)pv=S.settings.pv;const o=vw().open;if(!location.hash&&o!=='start'){if(o==='karte'){gview='karte';location.replace('#gebiete')}else location.replace('#'+o)}}
+ render();setTimeout(()=>snapMaybe(),3000);syInit()})();
 if(!inFrame&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
