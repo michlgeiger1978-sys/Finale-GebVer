@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="verk";window.GV_VER="81"</script>
+<script>window.GV_APP="verk";window.GV_VER="82"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete</title>
@@ -2875,7 +2875,7 @@ async function omImport(f){if(!f)return;let u;try{u=isPdf(f)?await pdfToImg(f):a
  try{await dbPut('img:ov:'+m.id,u)}catch(e){toast('Speicher ist voll.');return}
  S.ovmaps.push(m);omId=m.id;save();render();setTimeout(()=>omEdit(),200)}
 function resizeImgMax(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k|0;c.height=im.height*k|0;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.86);freeCv(c);URL.revokeObjectURL(u);res(d)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
-function omArea(id){const m=omMap(),a=m&&m.areas.find(x=>x.id===id);if(!a)return;const t=T(a.tid);
+function omArea(id){const m=(S.ovmaps||[]).find(x=>x.areas.some(y=>y.id===id));if(m)omId=m.id;const a=m&&m.areas.find(x=>x.id===id);if(!a)return;const t=T(a.tid);
  if(!t){sheet(`<h2>Fläche ohne Gebiet</h2><p>Diese Fläche ist noch keinem Gebiet zugeordnet.</p><div class="actions"><button class="primary" data-act="om-edit">Gebiete einzeichnen</button><button data-act="close">Schließen</button></div>`);return}
  const c=cur(t),d=sinceFree(t);
  sheet(`<h2>Gebiet ${esc(t.nr)}${t.name?' · '+esc(t.name):''}</h2><div class="status">${c?`Ausgegeben an <b>${esc(pname(c.pid))}</b> seit ${fmt(c.out)} · ${tg(diff(c.out))}${stat(t)==='ueber'?' · <b>überfällig</b>':''}`:d===Infinity?'Frei · noch nie bearbeitet':`Frei seit ${fmt(t.log.find(x=>x.back).back)} · ${tg(d)}`}</div>
