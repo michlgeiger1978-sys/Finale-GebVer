@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>window.GV_APP="admin";window.GV_VER="82"</script>
+<script>window.GV_APP="admin";window.GV_VER="83"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gebiete Admin</title>
@@ -251,6 +251,7 @@ button.mc{padding:0;text-align:left;font:inherit;min-height:0}
 .omwrap{position:relative;line-height:0;border-radius:12px;overflow:hidden;background:var(--sea)}.omwrap img{width:100%;display:block}.omsvg{position:absolute;inset:0;width:100%;height:100%}.omar{cursor:pointer}.omar:hover polygon{fill-opacity:.7}
 .navno{width:22px;text-align:center;color:var(--mut);font-weight:700}
 .omlrow{display:flex;align-items:center;gap:8px;margin:-4px 0 10px}.omlrow .seg{flex:1;display:flex}.omlrow .seg button{flex:1}.omlrow .seg button{white-space:nowrap;padding:0 10px;font-size:14px}.omlab.oms{font-weight:700}
+#print .printmap{width:100%;max-height:100vh;object-fit:contain;display:block}
 .omh3{margin:14px 0 6px;font-size:16px}
 .omlab{font-weight:800;fill:#fff;paint-order:stroke;stroke:#0009;stroke-width:3px;pointer-events:none;font-family:inherit}
 .omleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:14px}.omleg span{display:inline-flex;align-items:center;gap:6px}.omleg i{width:14px;height:14px;border-radius:4px;display:inline-block;opacity:.85}
@@ -1770,7 +1771,7 @@ function rEinst(){const s=S.settings,sub=einstSub(),E=EINST.filter(e=>!e.adm||S.
 <label>Dein Name (Gruppenaufseher)<input data-set="ga" value="${esc(s.ga)}" placeholder="wird den Verkündigern angezeigt"></label>
 
 <label>Karte beim Ausgeben weitergeben<select data-set="mapMode">${[['qr','Direkt in die App (QR-Film mit Karte)'],['ask','Jedes Mal fragen'],['pdf','Direkt als PDF'],['jpg','Direkt als JPG (Bild)'],['none','Ohne Karte (nur QR-Code)']].map(([k,l])=>`<option value="${k}" ${((s.mapMode==='one'?'qr':s.mapMode)||'qr')===k?'selected':''}>${l}</option>`).join('')}</select></label>
-<details class="help"><summary>Was bedeutet das?</summary><p class="muted small" style="margin:4px 0 0">QR-Film: Gebiet und Karte laufen als mehrere QR-Codes nacheinander durch, der Verkündiger hält ca. 20–40 Sek. die Kamera drauf – ganz ohne WhatsApp oder Internet. PDF/JPG: Nach dem Ausgeben öffnet sich das Teilen-Menü mit der Karte, danach kommt der QR-Code.</p></details>
+<details class="help"><summary>Was bedeutet das?</summary><p class="muted small" style="margin:4px 0 0">QR-Film: Gebiet und Karte laufen als mehrere QR-Codes nacheinander durch, der Verkündiger hält ca. 20–40 Sek. die Kamera drauf – ganz ohne WhatsApp oder Internet. PDF/JPG: Nach dem Ausgeben öffnet sich das Teilen-Menü mit der Karte, danach kommt der QR-Code.</p></details><label class="tog">QR-Code unten auf weitergegebene Karten (PDF/JPG) drucken<input type="checkbox" data-set="mapQR" ${S.settings.mapQR?'checked':''}></label>
 <label>Eigene Kategorien für „Bearbeitet als“<textarea id="kinds" rows="3" placeholder="eine pro Zeile">${esc((Array.isArray(s.kinds)?s.kinds:[]).join('\n'))}</textarea></label><p class="muted small">Einladung Kongress und Gedächtnismahl sind immer dabei.</p>`}
 `,
   fristen:()=>`${S.mode==='verk'?'':`<h2>Fristen & Info</h2><p>Wie lange ein Verkündiger ein Gebiet haben darf – und wer informiert wird, wenn es zu lange dauert oder ein Gebiet zu lange liegt.</p>
@@ -1785,7 +1786,7 @@ ${ROLES.map(([r,l])=>`<p class="plbl">${l}</p><div class="sn" style="grid-templa
 `,
   apps:()=>`${S.mode==='verk'?'':`<h2>Freischaltcode für die Verkündiger-App</h2><div class="vcode"><b>${vCode()}</b><small>Gilt bis Ende nächsten Monats · Verkündiger brauchen ihn beim ersten Öffnen</small></div><div class="actions"><button data-act="vcode-new">Neuen Code erzeugen</button></div>
 <h2>Apps verteilen</h2><p>Zeig den QR-Code – gescannt mit der Handy-Kamera lässt sich die App gleich installieren.</p><div class="actions"><button class="primary" data-act="app-qr" data-k="verk">Verkündiger-App</button><button data-act="app-qr" data-k="admin">Admin-App</button><button data-act="app-qr" data-k="start">Beide zur Auswahl</button></div><label>Link zur Verkündiger-App (die Admin-App liegt daneben)<input data-set="verkUrl" type="url" inputmode="url" placeholder="${esc(verkUrl())}" value="${esc(s.verkUrl||'')}" autocomplete="off"></label><p class="muted small" style="margin-top:0">Leer lassen = ${inFrame?'dein GitHub-Link':'automatisch dieser Ort'}. Nur ändern, wenn die App woanders liegt.</p>`}
-${S.mode==='verk'?'':`<h2>QR-Codes</h2><p>Jedes Gebiet hat einen eigenen QR-Code. Druck ihn aus und kleb ihn auf die Gebietskarte.</p><a class="btn" href="#qr-karten">Alle QR-Codes anzeigen</a>`}
+${S.mode==='verk'?'':`<h2>QR-Codes</h2><p>Jedes Gebiet hat einen eigenen QR-Code. Druck ihn aus und kleb ihn auf die Gebietskarte.</p><div class="actions" style="flex-direction:column;align-items:stretch"><a class="btn" href="#qr-karten">Alle QR-Codes anzeigen</a><button data-act="qr-allpdf">Alle Karten mit QR-Code als PDF</button></div>`}
 `,
   drive:()=>`${S.mode==='verk'?'':`<h2>Google Drive (optional)</h2><p>Damit kannst du Gebiets-Ordner direkt aus deinem Google Drive laden. Die App braucht dafür eine eigene <b>Client-ID</b> von Google – einmalig einrichten.</p>
 <label>Google Client-ID<input data-set="gcid" value="${esc(S.settings.gcid||'')}" placeholder="…apps.googleusercontent.com" autocomplete="off"></label>
@@ -2614,11 +2615,46 @@ function makePdf(jpg,title,sub){const {w,h}=jpegSize(jpg),land=w>h,PW=land?842:5
  obj(6,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);put(jpg);put('\nendstream')});
  const xr=len;put(`xref\n0 7\n0000000000 65535 f \n${[1,2,3,4,5,6].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
  return new Blob(parts,{type:'application/pdf'})}
+/* Karte mit aufgedrucktem QR-Code (Streifen unten) */
+async function mapWithQR(t,u){const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+ let W=im.naturalWidth,H=im.naturalHeight;const k=W<1400?1400/W:W>2600?2600/W:1;W=Math.round(W*k);H=Math.round(H*k);
+ const B=Math.max(230,Math.round(Math.min(W,H*1.4)*.17)),c=document.createElement('canvas');c.width=W;c.height=H+B;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H+B);x.drawImage(im,0,0,W,H);x.fillStyle='#16181b';x.fillRect(0,H,W,Math.max(2,B*.012));
+ const Q=window.QRCodeLib,q=new Q.QRCode(-1,Q.L.M);q.addData('GEBIET:'+t.nr+'#'+t.id);q.make();const n=q.getModuleCount(),qs=Math.round(B*.84),cell=qs/(n+2),qx=Math.round(B*.08),qy=H+Math.round((B-qs)/2);
+ x.fillStyle='#fff';x.fillRect(qx,qy,qs,qs);x.fillStyle='#000';for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))x.fillRect(Math.floor(qx+(cc+1)*cell),Math.floor(qy+(r+1)*cell),Math.ceil(cell),Math.ceil(cell));
+ const tx=qx+qs+Math.round(B*.12),maxW=W-tx-Math.round(B*.1),F='system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+ const fit=(str,size,weight)=>{let sz=size;x.font=`${weight} ${sz}px ${F}`;while(x.measureText(str).width>maxW&&sz>size*.55){sz-=1;x.font=`${weight} ${sz}px ${F}`}return sz};
+ const fdn=t.fd&&FD(t.fd)?fdName(t.fd):'',gr=GR(t.gr)?grName(t.gr):'';
+ const L=[[`Gebiet ${t.nr}${t.name?' – '+t.name:''}`,B*.2,800,'#16181b'],[[fdn&&fdn!==t.name?fdn:'',gr,S.settings.name||''].filter(Boolean).join(' · '),B*.105,600,'#3c4650'],['QR-Code scannen: Gebiet ausgeben oder zurückgeben',B*.095,500,'#5f6b77'],[`Stand ${fmt(today())}`,B*.085,500,'#8a949e']].filter(l=>l[0]);
+ let y=H+B*.2;for(const [str,size,w,col] of L){const sz=fit(str,Math.round(size),w);x.fillStyle=col;x.textBaseline='top';x.fillText(str,tx,y);y+=sz*1.42}
+ const d=c.toDataURL('image/jpeg',.9);freeCv(c);return d}
+function makePdfMulti(pages){const enc=s=>{const map={8211:150,8212:151,8222:132,8220:147,8221:148,8364:128,8216:145,8217:146};let o='';for(const ch of String(s)){const c=ch.codePointAt(0);const v=c<256?c:(map[c]||63);o+=(v<32||v>126||v===40||v===41||v===92)?'\\'+v.toString(8).padStart(3,'0'):String.fromCharCode(v)}return o};
+ const parts=[],offs=[];let len=0;const put=b=>{if(typeof b==='string')b=te.encode(b);parts.push(b);len+=b.length};const obj=(n,body)=>{offs[n]=len;put(`${n} 0 obj\n`);body();put('\nendobj\n')};
+ put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));const N=pages.length,pid=i=>4+i*3;
+ obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>put(`<< /Type /Pages /Kids [${pages.map((_,i)=>pid(i)+' 0 R').join(' ')}] /Count ${N} >>`));obj(3,()=>put('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
+ pages.forEach((pg,i)=>{const {w,h}=jpegSize(pg.jpg),land=w>h,PW=land?842:595,PH=land?595:842,m=22,top=pg.title?40:0,avW=PW-2*m,avH=PH-m-top-(pg.title?0:m),sc=Math.min(avW/w,avH/h),dw=w*sc,dh=h*sc,x=(PW-dw)/2,y=m+(avH-dh)/2;
+  const cs=`${pg.title?`BT /F1 15 Tf ${m} ${PH-30} Td (${enc(pg.title)}) Tj ET\n`:''}q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im${i} Do Q`,p=pid(i);
+  obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R >> /XObject << /Im${i} ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+  obj(p+1,()=>{put(`<< /Length ${te.encode(cs).length} >>\nstream\n`);put(cs);put('\nendstream')});
+  obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpg.length} >>\nstream\n`);put(pg.jpg);put('\nendstream')})});
+ const tot=4+N*3,xr=len;put(`xref\n0 ${tot}\n0000000000 65535 f \n${Array.from({length:tot-1},(_,i)=>String(offs[i+1]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return new Blob(parts,{type:'application/pdf'})}
+async function qrMapFiles(t){const u=await composite(t);if(!u)return null;const q=await mapWithQR(t,u),b=u8FromDataURL(q),base=mapBase(t)+'-mit-QR';
+ return {url:q,jpg:new File([b],base+'.jpg',{type:'image/jpeg'}),pdf:new File([makePdfMulti([{jpg:b,title:''}])],base+'.pdf',{type:'application/pdf'})}}
+async function shareQrMap(id,kind){const t=T(id);if(!t||!t.img){toast('Dieses Gebiet hat noch keine Karte.');return}toast('Karte mit QR-Code wird erstellt …');let r;try{r=await qrMapFiles(t)}catch(e){r=null}if(!r){toast('Das hat nicht geklappt.');return}
+ if(kind==='print'){$('#print').innerHTML=`<img class="printmap" src="${r.url}" alt="">`;if(inFrame)toast('Drucken geht nur in der installierten App bzw. im Browser.');setTimeout(()=>{try{window.print()}catch(e){}},300);return}
+ const f=r[kind];bkFile=f;sheet(`<h2>Karte mit QR-Code</h2><img src="${r.url}" alt="Karte mit QR-Code" style="width:100%;border-radius:10px;border:1px solid var(--line)"><div class="actions"><button class="primary" data-act="qrm-save">${kind.toUpperCase()} speichern / teilen</button><button data-act="qrm" data-k="print" data-id="${esc(t.id)}">Drucken</button><button data-act="close">Fertig</button></div>`)}
+async function allQrPdf(){const L=S.terrs.filter(t=>t.img).sort(byNr);if(!L.length){toast('Noch keine Gebiete mit Karte.');return}
+ sheet(`<h2>Alle Karten mit QR-Code</h2><p id="bkprog" class="muted">Wird vorbereitet …</p><div class="bkbar" aria-hidden="true"><i id="bkbar"></i></div><p class="muted small">Die App bitte offen lassen.</p>`);const pages=[];
+ try{for(let i=0;i<L.length;i++){bkProg(`Karte ${i+1} von ${L.length} …`,i+1,L.length);const u=await composite(L[i]);if(!u)continue;pages.push({jpg:u8FromDataURL(await mapWithQR(L[i],u)),title:''});if(i%5===4)await new Promise(r=>setTimeout(r,0))}}catch(e){closeSheet();toast('Zu wenig Speicher – versuch es mit einem Ordner.');return}
+ bkFile=new File([makePdfMulti(pages)],`Gebietskarten-mit-QR-${today()}.pdf`,{type:'application/pdf'});
+ sheet(`<h2>PDF ist fertig</h2><p><b>${pages.length}</b> ${pages.length===1?'Karte':'Karten'}, je eine Seite mit QR-Code · ${bkMB(bkFile.size)}</p><p class="muted small">Zum Ausdrucken die Datei in „Dateien“ öffnen und dort drucken.</p><div class="actions"><button class="primary" data-act="bk-save">PDF speichern / teilen</button><button data-act="close">Fertig</button></div>`)}
 const mapBase=t=>('Gebiet-'+t.nr+(t.name?'-'+t.name:'')).replace(/[^\wäöüÄÖÜß\- ]+/g,'').replace(/\s+/g,'-').slice(0,60);
-async function prepMap(id){const t=T(id)||M(id);if(!t||!t.img)return null;const u=await composite(t);if(!u)return null;const key=u.length+':'+t.nr+':'+t.name+':'+(hasDr(t)?ovKey(t):'');
+async function prepMap(id){const t=T(id)||M(id);if(!t||!t.img)return null;const u=await composite(t);if(!u)return null;const key=u.length+':'+t.nr+':'+t.name+':'+(hasDr(t)?ovKey(t):'')+(S.settings.mapQR?':qr':'');
  if(mapFiles[id]&&mapFiles[id].key===key)return mapFiles[id];
  try{const ju=u.startsWith('data:image/jpeg')?u:await toJpeg(u),b=u8FromDataURL(ju),base=mapBase(t),fdn=(typeof fdName==='function'&&t.fd)?fdName(t.fd):'';
   const sub=[fdn&&fdn!==t.name?fdn:'',S.settings.name||'',(()=>{const c=typeof cur==='function'&&T(id)?cur(T(id)):null;return c?'Ausgegeben an '+pname(c.pid)+' am '+fmt(c.out):''})()].filter(Boolean).join(' · ');
+  if(S.settings.mapQR&&T(id)){const q=u8FromDataURL(await mapWithQR(t,ju));mapFiles[id]={key,jpg:new File([q],base+'.jpg',{type:'image/jpeg'}),pdf:new File([makePdf(q,`Gebiet ${t.nr}${t.name?' – '+t.name:''}`,sub)],base+'.pdf',{type:'application/pdf'})};return mapFiles[id]}
   mapFiles[id]={key,jpg:new File([b],base+'.jpg',{type:'image/jpeg'}),pdf:new File([makePdf(b,`Gebiet ${t.nr}${t.name?' – '+t.name:''}`,sub)],base+'.pdf',{type:'application/pdf'})};return mapFiles[id]}catch(e){return null}}
 async function shareMap(id,kind='jpg'){let f=mapFiles[id]?.[kind];const ready=!!f;
  if(!f){const r=await prepMap(id);f=r&&r[kind];if(!f){toast('Keine Karte vorhanden.');return}}
@@ -3446,7 +3482,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   'add-row':()=>{curT.rows.push({s:'',n:'',name:'',note:'',st:'offen'});save();render();const i=$$('[data-cell$=":s"]').pop();i&&i.focus()},
   'del-row':()=>{curT.rows.splice(+b.dataset.i,1);save();render()},
   'del-log':()=>{const t=curT;ask('Diesen Eintrag aus dem Verlauf löschen?','Löschen',()=>{t.log.splice(+b.dataset.i,1);save();render()})},
-  qr:()=>{const t=T(id);sheet(`<h2>QR-Code · Gebiet ${esc(t.nr)}</h2><div style="max-width:280px;margin:8px auto">${qrCard(t)}</div><p class="muted small">Zum Speichern lange auf den Code tippen oder ausdrucken und auf die Gebietskarte kleben.</p><div class="actions"><button class="primary" data-act="print-one" data-id="${esc(t.id)}">Drucken</button></div>`)},
+  qr:()=>{const t=T(id);sheet(`<h2>QR-Code · Gebiet ${esc(t.nr)}</h2><div style="max-width:280px;margin:8px auto">${qrCard(t)}</div><p class="muted small">Zum Speichern lange auf den Code tippen oder ausdrucken und auf die Gebietskarte kleben.</p><div class="actions"><button class="primary" data-act="print-one" data-id="${esc(t.id)}">Nur QR-Code drucken</button></div>${t.img?`<h3 style="margin-top:16px">Karte mit QR-Code</h3><p class="muted small">Die ganze Gebietskarte mit dem QR-Code unten drauf – zum Ausdrucken oder Weitergeben.</p><div class="actions"><button data-act="qrm" data-k="pdf" data-id="${esc(t.id)}">Als PDF</button><button data-act="qrm" data-k="jpg" data-id="${esc(t.id)}">Als JPG</button><button data-act="qrm" data-k="print" data-id="${esc(t.id)}">Drucken</button></div>`:''}`)},
+  qrm:()=>shareQrMap(id,b.dataset.k),'qrm-save':async()=>{if(bkFile){const f=bkFile;closeSheet();await outFile(f,'Karte')}},'qr-allpdf':allQrPdf,
   'print-one':()=>printCards([T(id)]),'print-all':()=>printCards(S.terrs.slice().sort(byNr)),
   zoom:()=>{if(curT?.img)edGo(curT.id)},
   send:()=>sendAssign(T(id)),'map-jpg':()=>shareMap(id,'jpg'),'map-pdf':()=>shareMap(id,'pdf'),'share-file':shareFile,
